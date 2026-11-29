@@ -79,10 +79,7 @@ describe("bad frames and flooding", () => {
     const { code } = await createRoom();
     const client = await Client.player(code);
     client.send("ping");
-    await new Promise<void>((resolve) => {
-      const check = () => (client.frames.includes("pong") ? resolve() : setTimeout(check, 10));
-      check();
-    });
+    await client.waitForPong();
     expect(client.closed).toBeNull();
   });
 });

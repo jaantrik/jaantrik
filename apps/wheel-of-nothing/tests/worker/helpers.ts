@@ -210,6 +210,10 @@ export class Client {
     );
   }
 
+  waitForPong(timeoutMs = 3000): Promise<true> {
+    return this.until(() => this.frames.includes("pong") || undefined, '"pong"', timeoutMs);
+  }
+
   waitForClose(timeoutMs = 3000): Promise<{ code: number; reason: string }> {
     return this.until(() => this.closed ?? undefined, "close", timeoutMs);
   }
