@@ -1,15 +1,70 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "jaantrik-wheel-of-nothing",
+  "main": "src/worker/index.ts",
   "compatibility_date": "2026-11-27",
-  // Static assets only for now; the room Worker and Durable Object arrive in milestone M3.
+  // Writes the puzzle deck the Worker bundles (the public sample unless PUZZLES_FILE is set),
+  // before every `wrangler dev`, `wrangler preview` and deploy. See scripts/prepare-deck.ts.
+  "build": {
+    "command": "node scripts/prepare-deck.ts",
+  },
+  "alias": {
+    "#puzzles": "./.generated/puzzles.json",
+  },
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "none",
+    // Only the API runs the Worker first; pages and files come straight from assets, for free.
+    "run_worker_first": ["/games/wheel-of-nothing/api/*"],
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "ROOMS", "class_name": "Room" }],
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
+  // Per-IP limits, counted per Cloudflare location. Namespace ids are account-wide numbers.
+  "ratelimits": [
+    {
+      "name": "CREATE_ROOM_LIMITER",
+      "namespace_id": "1001",
+      "simple": { "limit": 5, "period": 60 },
+    },
+    { "name": "CONNECT_LIMITER", "namespace_id": "1002", "simple": { "limit": 60, "period": 60 } },
+  ],
+  "vars": {
+    "ALLOWED_ORIGINS": "https://jaantrik.dev",
+    // Cloudflare's always-pass Turnstile TEST keys. Production replaces both: the site key with
+    // the real one, and the secret with `wrangler secret put TURNSTILE_SECRET_KEY` (remove it from
+    // here first: a var and a secret can't share a name).
+    "TURNSTILE_SITE_KEY": "1x00000000000000000000AA",
+    "TURNSTILE_SECRET_KEY": "1x0000000000000000000000000000000AA",
   },
   "workers_dev": true,
   "preview_urls": true,
-  "previews": {},
+  // Previews inherit nothing above except assets, compatibility settings and migrations.
+  "previews": {
+    "durable_objects": {
+      "bindings": [{ "name": "ROOMS", "class_name": "Room" }],
+    },
+    "ratelimits": [
+      {
+        "name": "CREATE_ROOM_LIMITER",
+        "namespace_id": "1101",
+        "simple": { "limit": 5, "period": 60 },
+      },
+      {
+        "name": "CONNECT_LIMITER",
+        "namespace_id": "1102",
+        "simple": { "limit": 60, "period": 60 },
+      },
+    ],
+    "vars": {
+      // Preview hosts look like https://pr-<number>-jaantrik-wheel-of-nothing.<subdomain>.workers.dev.
+      "ALLOWED_ORIGINS": "https://pr-*-jaantrik-wheel-of-nothing.*.workers.dev",
+      "TURNSTILE_SITE_KEY": "1x00000000000000000000AA",
+      "TURNSTILE_SECRET_KEY": "1x0000000000000000000000000000000AA",
+    },
+  },
   // Production routes (jaantrik.dev/games/wheel-of-nothing*) are added at go-live, with owner approval.
 }

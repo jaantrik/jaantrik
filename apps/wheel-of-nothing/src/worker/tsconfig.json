@@ -1,0 +1,7 @@
+{
+  "extends": "@jaantrik/tsconfig/worker.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true
+  },
+  "include": ["."]
+}
