@@ -12,6 +12,9 @@ allowBuilds:
   lefthook: true
 
 catalog:
-  '@types/node': ^24.19.4
+  "@types/node": ^24.19.4
+  oxfmt: 0.80.0
+  oxlint: 1.95.0
+  oxlint-tsgolint: 7.0.2009
   turbo: 2.11.13
   typescript: 7.0.2
