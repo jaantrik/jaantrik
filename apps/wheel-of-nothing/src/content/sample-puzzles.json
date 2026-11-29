@@ -1,0 +1,38 @@
+[
+  { "category": "Word", "phrase": "KALEIDOSCOPE", "hint": "A tube of shifting colors" },
+  { "category": "Word", "phrase": "MARSHMALLOW", "hint": "Squishy campfire treat" },
+  { "category": "Idiom", "phrase": "BARKING UP THE WRONG TREE", "hint": "Chasing the wrong idea" },
+  { "category": "Idiom", "phrase": "NOT MY CUP OF TEA", "hint": "Just not something I enjoy" },
+  { "category": "Idiom", "phrase": "HOLD YOUR HORSES", "hint": "Slow down a moment" },
+  { "category": "Food & Drink", "phrase": "MANGO LASSI", "hint": "Cool yogurt drink" },
+  { "category": "Food & Drink", "phrase": "PISTACHIO GELATO", "hint": "Green Italian scoop" },
+  { "category": "Food & Drink", "phrase": "MIDNIGHT SNACK", "hint": "Raiding the fridge late" },
+  { "category": "Travel", "phrase": "PASSPORT STAMPS", "hint": "Inky souvenirs from the border" },
+  { "category": "Travel", "phrase": "LOST LUGGAGE", "hint": "The carousel never brought it" },
+  { "category": "Travel", "phrase": "ROAD TRIP PLAYLIST", "hint": "Songs for the long drive" },
+  {
+    "category": "Couples",
+    "phrase": "SHARED NETFLIX PASSWORD",
+    "hint": "Whose profile is this anyway"
+  },
+  { "category": "Couples", "phrase": "MATCHING SWEATERS", "hint": "Coordinated holiday outfits" },
+  {
+    "category": "Couples",
+    "phrase": "WHO FORGOT THE KEYS",
+    "hint": "The classic doorstep argument"
+  },
+  {
+    "category": "Around the House",
+    "phrase": "JUNK DRAWER",
+    "hint": "Batteries, rubber bands, mystery keys"
+  },
+  { "category": "Around the House", "phrase": "LEAKY FAUCET", "hint": "Drip, drip, drip" },
+  {
+    "category": "Things You Do",
+    "phrase": "ASSEMBLING FLAT PACK FURNITURE",
+    "hint": "One screw is always left over"
+  },
+  { "category": "Things You Do", "phrase": "SNOOZING THE ALARM", "hint": "Five more minutes" },
+  { "category": "Movie", "phrase": "CASABLANCA", "hint": "Here's looking at you, kid" },
+  { "category": "Movie", "phrase": "KING KONG", "hint": "A giant ape climbs a skyscraper" }
+]
