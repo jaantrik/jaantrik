@@ -64,9 +64,22 @@ describe("the rehearsal referee", () => {
         playing(),
         playing({ locked: true, countdown }),
         playing({ currentTeamId: "b", nextTeamId: "a" }),
-        solved(500, { teams: [team("a", { total: 500 }), team("b")] }),
+        solved(500, {
+          currentTeamId: "b",
+          teams: [team("a"), team("b", { total: 500 })],
+          roundResult: { teamId: "b", payout: 500, boosted: true, phrase: "AB", tieBreaker: false },
+        }),
       ),
     ).toBe("");
+  });
+
+  it("accepts Play Again after a one-round game", () => {
+    const standings = [
+      { id: "a", name: "A", color: "#000000", total: 500, place: 1 },
+      { id: "b", name: "B", color: "#000000", total: 0, place: 2 },
+    ];
+    const over = solved(500, { phase: "GAME_OVER", currentTeamId: null, standings });
+    expect(violations(playing(), solved(), over, playing())).toBe("");
   });
 
   it.each<[string, PublicState[]]>([
@@ -104,6 +117,7 @@ describe("the rehearsal referee", () => {
     ],
     ["total went 0 → 100", [playing(), playing({ teams: [team("a", { total: 100 }), team("b")] })]],
     ["expected 500", [playing(), solved(500, { teams: [team("a", { total: 600 }), team("b")] })]],
+    ["outside their turn", [playing({ currentTeamId: "b", nextTeamId: "a" }), solved()]],
     ["below the minimum", [playing(), solved(100)]],
     [
       "on a bank of 900",

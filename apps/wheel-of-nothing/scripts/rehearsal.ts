@@ -9,7 +9,7 @@
  *
  *   --games N    games to play back to back (default 1)
  *   --teams N    bot teams, 1-8 (default 5); with --code, the other seats are left for phones
- *   --speed N    divide every game timer by N (default 20; not with --code)
+ *   --speed N    divide every game timer by N, up to 90 (default 20; not with --code)
  *   --url URL    where the Worker runs (default http://localhost:8787)
  *
  * It plays with the public sample deck, so the Worker must be using it too (no PUZZLES_FILE).
@@ -19,11 +19,10 @@ import { WebSocket } from "ws";
 import { GAME_PATH } from "../src/app/site.ts";
 import { parseServerMessage } from "../src/client/server-message.ts";
 import { sampleDeck } from "../src/content/puzzles.ts";
-import { DEFAULT_SETTINGS } from "../src/engine/settings.ts";
+import { CLOCK_PRESETS, DEFAULT_SETTINGS } from "../src/engine/settings.ts";
 import {
   API_PATH,
   HEARTBEAT_PING,
-  MAX_SPEED,
   PING_INTERVAL_MS,
   ROOM_CODE_PATTERN,
   type ClientMessage,
@@ -38,6 +37,10 @@ import { Referee } from "./rehearsal/referee.ts";
 const TEST_TURNSTILE_TOKEN = "XXXX.DUMMY.TOKEN.XXXX";
 /** The room allows each socket 5 messages a second; bots stay under it. */
 const MIN_SEND_GAP_MS = 220;
+/** Above this, the turn clock would run out before a bot could get an answer through. */
+const MAX_REHEARSAL_SPEED = Math.floor(
+  CLOCK_PRESETS.relaxed.turnTimeLimitMs / (2 * MIN_SEND_GAP_MS),
+);
 /** Slack on top of the longest expected quiet spell before a game counts as stuck. */
 const STALL_SLACK_MS = 10_000;
 
@@ -87,7 +90,7 @@ const teamCount = integer("teams", values.teams, 1, 8);
 const joinCode = values.code?.toUpperCase();
 if (joinCode && !ROOM_CODE_PATTERN.test(joinCode)) usage("--code is not a room code.");
 if (joinCode && values.speed) usage("--speed is set when a room is created, so not with --code.");
-const speed = joinCode ? 1 : integer("speed", values.speed ?? "20", 1, MAX_SPEED);
+const speed = joinCode ? 1 : integer("speed", values.speed ?? "20", 1, MAX_REHEARSAL_SPEED);
 const origin = new URL(values.url).origin;
 const api = `${origin}${GAME_PATH}${API_PATH}`;
 
@@ -167,7 +170,7 @@ async function createRoom(): Promise<{ code: string; hostToken: string }> {
       turnstileToken: TEST_TURNSTILE_TOKEN,
       ...(speed === 1 ? {} : { speed }),
     }),
-  }).catch(() => usage(`can't reach ${origin}. Start the Worker first: pnpm dev:worker`));
+  }).catch(() => usage(START_HINT));
   const body: unknown = await res.json();
   if (!isRoom(body)) {
     usage(
@@ -267,11 +270,28 @@ function report(): never {
     for (const p of problems) console.log(`   ${p}`);
     process.exit(1);
   }
+  if (gamesDone < games) {
+    console.log("\nStopped before all games finished.");
+    process.exit(1);
+  }
   console.log("\nNo rule violations, leaks, missing countdowns or stalls.");
   process.exit(0);
 }
 
+const START_HINT = `can't reach ${origin}. Start the Worker first: pnpm dev:worker`;
+
+/** Stop with a useful message if the room to join isn't there. */
+async function checkRoom(code: string): Promise<void> {
+  // A plain GET of the socket URL: 426 means the room exists, 404 that it doesn't.
+  const res = await fetch(`${api}/rooms/${code}/ws`, { headers: { Origin: origin } }).catch(() =>
+    usage(START_HINT),
+  );
+  if (res.status === 404) usage(`no room ${code}. Use the code shown on your host screen.`);
+  if (res.status !== 426) usage(`can't join room ${code} (${res.status} ${await res.text()})`);
+}
+
 async function main(): Promise<void> {
+  if (joinCode) await checkRoom(joinCode);
   const room = joinCode ? { code: joinCode, hostToken: null } : await createRoom();
   const { code } = room;
   console.log(

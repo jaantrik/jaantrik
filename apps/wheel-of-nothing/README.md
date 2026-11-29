@@ -28,7 +28,7 @@ Bot teams play full games against your local Worker while a referee checks every
 ### Watch it on the host screen
 
 1. Open the host screen and create a game.
-2. In another terminal, run `pnpm rehearsal --code ABC234` with your room code.
+2. In another terminal, run `pnpm rehearsal --code <ROOM CODE>`, using the code on that screen.
 3. Press **Start** on the host screen once the bots have joined, and **Play Again** between games.
 
 The game runs at real speed. Bots take 5 seats unless you set `--teams`; use fewer to leave seats for your own phones or tabs. A room holds 8 teams.
@@ -40,13 +40,13 @@ pnpm rehearsal                       # one game, 5 teams, timers 20x faster
 pnpm rehearsal --games 8 --teams 8
 ```
 
-| Option      | Meaning                                     | Default                 |
-| ----------- | ------------------------------------------- | ----------------------- |
-| `--games N` | Games to play back to back                  | 1                       |
-| `--teams N` | Bot teams, 1 to 8                           | 5                       |
-| `--speed N` | Divide game timers by N (not with `--code`) | 20                      |
-| `--code C`  | Join a room opened on a host screen         | create and host one     |
-| `--url URL` | Where the Worker runs                       | `http://localhost:8787` |
+| Option      | Meaning                                               | Default                 |
+| ----------- | ----------------------------------------------------- | ----------------------- |
+| `--games N` | Games to play back to back                            | 1                       |
+| `--teams N` | Bot teams, 1 to 8                                     | 5                       |
+| `--speed N` | Divide game timers by N, up to 90 (not with `--code`) | 20                      |
+| `--code C`  | Join a room opened on a host screen                   | create and host one     |
+| `--url URL` | Where the Worker runs                                 | `http://localhost:8787` |
 
 Bots work out answers from the sample puzzles, so the Worker must be using them (no `PUZZLES_FILE`). Don't edit files under `src/` during a run: `wrangler dev` reloads and drops the connections.
 
