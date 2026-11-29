@@ -16,9 +16,10 @@ env:
 
 jobs:
   deploy:
-    # Forks get no secrets, so they can't deploy.
+    # Forks and Dependabot get no secrets, so they can't deploy. A skipped job passes the ruleset.
     if: >-
       github.event.action != 'closed' &&
+      github.event.pull_request.user.login != 'dependabot[bot]' &&
       github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -52,6 +53,7 @@ jobs:
     # Runs whether the pull request was merged or just closed.
     if: >-
       github.event.action == 'closed' &&
+      github.event.pull_request.user.login != 'dependabot[bot]' &&
       github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 10
