@@ -217,6 +217,18 @@ describe("RoomConnection", () => {
     expect(t.clock.pending).toBe(0); // the pending retry was cancelled
   });
 
+  it("closes a socket that is still connecting before replacing it", () => {
+    const t = setup();
+    t.conn.start();
+    const first = t.last();
+    t.conn.wake();
+    expect(t.sockets).toHaveLength(2);
+    expect(first.closedWith).not.toBeNull();
+    first.drop(); // its late close event leaves the replacement alone
+    t.last().open();
+    expect(t.conn.currentStatus).toBe("open");
+  });
+
   it("pings often enough that the room keeps the socket", () => {
     const t = setup();
     t.conn.start();
