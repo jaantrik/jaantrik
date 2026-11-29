@@ -130,15 +130,16 @@ describe("teams", () => {
   });
 
   it("replaces an older socket that uses the same token, and tells it", async () => {
-    const { code, hostToken } = await createRoom();
-    const host = await Client.host(code, hostToken);
+    const { code } = await createRoom();
     const first = await Client.player(code);
     const { token } = await first.join("Owls");
     await Client.player(code, token);
     expect(await first.waitForClose()).toMatchObject({ code: CLOSE.replaced });
     expect(first.messages.some((m) => m.type === "toast")).toBe(true);
-    // Still connected through the new socket.
-    await host.waitForState((s) => s.teams[0]?.connected === true);
+    // Still connected through the new socket. A new device gets the state as it is now, whereas
+    // an earlier one may date from the join.
+    const observer = await Client.player(code);
+    expect(observer.state?.teams[0]?.connected).toBe(true);
   });
 
   it("moves a team to a new phone only with the host's approval", async () => {
