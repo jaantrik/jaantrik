@@ -18,6 +18,16 @@
     },
     "//#typecheck:root": {
       "inputs": ["*.config.ts", "tsconfig.json", "packages/tsconfig/*.json"]
+    },
+    "deploy": {
+      "dependsOn": ["build", "test", "typecheck"],
+      "cache": false,
+      "passThroughEnv": ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"]
+    },
+    "deploy:preview": {
+      "dependsOn": ["build", "test", "typecheck"],
+      "cache": false,
+      "passThroughEnv": ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID", "PREVIEW_NAME"]
     }
   }
 }
