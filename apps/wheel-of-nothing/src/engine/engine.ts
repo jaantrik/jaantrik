@@ -73,8 +73,10 @@ export function createGame(
 /** Apply one event. Never mutates `state`. Overdue timers fire first, in order. */
 export function step(state: GameState, event: GameEvent, ctx: StepContext): StepResult {
   const g = new Game(structuredClone(state), ctx);
-  g.settle();
-  if (event.type !== "alarm") g.handle(event);
+  // If a very long gap left timers still overdue, the action is ignored; the next
+  // alarm (due immediately) continues catching up.
+  const caughtUp = g.settle();
+  if (caughtUp && event.type !== "alarm") g.handle(event);
   const next = g.s;
   return {
     state: next,
@@ -181,8 +183,11 @@ class Game {
 
   // ── timers ──
 
-  /** Fire every deadline that is due, each at its own time. Idempotent: nothing due → no-op. */
-  settle(): void {
+  /**
+   * Fire every deadline that is due, each at its own time. Idempotent: nothing due → no-op.
+   * Bounded per call; returns false if timers are still overdue afterwards.
+   */
+  settle(): boolean {
     for (let i = 0; i < MAX_SETTLE_STEPS; i++) {
       const d = this.s.deadline;
       if (!d || d.at > this.ctx.now) break;
@@ -204,6 +209,8 @@ class Game {
       }
     }
     this.now = this.ctx.now;
+    const pending = this.s.deadline;
+    return !pending || pending.at > this.ctx.now;
   }
 
   private setDeadline(kind: "resolveSpin" | "turnClock", ms: number): void {
