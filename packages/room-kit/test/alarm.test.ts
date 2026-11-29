@@ -52,9 +52,20 @@ describe("AlarmScheduler", () => {
     const storage = new FakeStorage();
     const scheduler = new AlarmScheduler(storage);
     await scheduler.ensure(50);
+    storage.alarm = null; // the runtime consumes the alarm as it fires
     scheduler.fired();
     await scheduler.ensure(80);
-    expect(storage.calls).toEqual(["get", "set 50", "set 80"]);
+    expect(storage.calls).toEqual(["get", "set 50", "get", "set 80"]);
+  });
+
+  it("writes nothing for a duplicate invocation that left the alarm in place", async () => {
+    const storage = new FakeStorage();
+    const scheduler = new AlarmScheduler(storage);
+    await scheduler.ensure(50);
+    scheduler.fired();
+    await scheduler.ensure(50);
+    expect(storage.calls).toEqual(["get", "set 50", "get"]);
+    expect(scheduler.writes).toBe(1);
   });
 
   it("clears a pending alarm once", async () => {
