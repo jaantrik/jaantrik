@@ -123,6 +123,33 @@ async function expire(field: "createdAt" | "lastActiveAt", ago: number) {
   return { code, host, phone, stub };
 }
 
+describe("a game everyone has left", () => {
+  it("sets no more game alarms until a phone returns", async () => {
+    const { code, hostToken } = await createRoom();
+    const host = await Client.host(code, hostToken);
+    const phone = await Client.player(code);
+    const { token } = await phone.join("Owls");
+    host.send({ type: "start" });
+    await host.waitForState((s) => s.turnClock !== null);
+    phone.close();
+    await host.waitForState((s) => s.turnClock === null);
+
+    const alarmAt = () =>
+      runInDurableObject(roomStub(code), (_room, state) => state.storage.getAlarm());
+    // The clock's alarm is still set (alarms only move earlier). It finds nothing to do, and
+    // only the room's expiry is left.
+    const rows = () => runInDurableObject(roomStub(code), (room) => room.writeCounts.sqlRows);
+    const before = await rows();
+    expect(await runDurableObjectAlarm(roomStub(code))).toBe(true);
+    expect(await rows()).toBe(before);
+    expect(await alarmAt()).toBeGreaterThan(Date.now() + IDLE_MS - 60_000);
+
+    await Client.player(code, token);
+    await host.waitForState((s) => s.turnClock !== null);
+    expect(await alarmAt()).toBeLessThan(Date.now() + 60_000);
+  });
+});
+
 describe("expiry", () => {
   it.each([
     ["after 12 hours", "createdAt", MAX_AGE_MS + 1000],
