@@ -36,6 +36,8 @@ export default defineConfig({
               bindings: {
                 ALLOWED_ORIGINS: TEST_ORIGIN,
                 ALLOW_SPEED: "1",
+                // The fake siteverify ignores it, but the Worker needs one.
+                TURNSTILE_SECRET_KEY: "test-secret",
               },
               outboundService: fakeOutbound,
             },

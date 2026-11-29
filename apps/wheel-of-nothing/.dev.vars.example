@@ -6,3 +6,6 @@ ALLOWED_ORIGINS=http://localhost:8787,http://127.0.0.1:8787,http://localhost:300
 # Lets room creation ask for faster timers ({"speed": 20}) for rehearsals. Never set in
 # wrangler.jsonc: deployed Workers refuse any speed.
 ALLOW_SPEED=1
+
+# Cloudflare's always-pass Turnstile TEST secret.
+TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
