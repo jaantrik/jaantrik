@@ -49,6 +49,8 @@ export const STALE_SOCKET_MS = 35_000;
 //                                  400 (bad body), 403 (origin / Turnstile / speed), 429 (rate limit)
 // GET  {base}/api/rooms/{code}/ws  WebSocket upgrade; 404 if the room doesn't exist.
 //                                  The first client message must be `hello`. Tokens never go in URLs.
+//                                  Without an upgrade: 404 or 426, so our pages can ask whether a
+//                                  room exists after a socket fails.
 //
 // Errors from both come back as JSON ApiError with a matching status.
 
