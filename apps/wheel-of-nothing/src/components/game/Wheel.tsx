@@ -155,7 +155,6 @@ export function Wheel({ segments, spin, label }: WheelProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rotRef = useRef(0);
   const sizeRef = useRef(0);
-  const animating = useRef(false);
   const lastSpinId = useRef<number | null>(null);
   const segRef = useRef(segments);
   segRef.current = segments;
@@ -190,27 +189,32 @@ export function Wheel({ segments, spin, label }: WheelProps) {
       return undefined;
     }
     const final = targetRotation(spin.index, spin.jitter, n);
-    const isNew = spin.id !== lastSpinId.current;
+    const previousId = lastSpinId.current;
     const firstSight = lastSpinId.current === null;
     lastSpinId.current = spin.id;
-    if (!isNew || spin.remainingMs <= 0 || spin.duration <= 0) {
-      if (!animating.current) {
-        rotRef.current = final;
-        redraw();
-      }
+    if (spin.remainingMs <= 0 || spin.duration <= 0) {
+      rotRef.current = final;
+      redraw();
       return undefined;
     }
 
     let raf = 0;
     let timeout: ReturnType<typeof setTimeout> | null = null;
+    let finished = false;
+    // A cancelled spin counts as unseen, so running the effect again (Strict Mode) resumes it.
+    const forgetUnfinished = () => {
+      if (!finished) lastSpinId.current = previousId;
+    };
     if (prefersReducedMotion()) {
       // No spinning animation: hold still, then show the result when the spin ends.
       timeout = setTimeout(() => {
+        finished = true;
         rotRef.current = final;
         redraw();
       }, spin.remainingMs);
       return () => {
         if (timeout) clearTimeout(timeout);
+        forgetUnfinished();
       };
     }
 
@@ -230,7 +234,6 @@ export function Wheel({ segments, spin, label }: WheelProps) {
     const a = TWO_PI / n;
     const t0 = performance.now();
     let lastPeg = Math.floor((from + (to - from) * easeOut(startProgress)) / a);
-    animating.current = true;
 
     const frame = (now: number) => {
       const t = Math.min(1, startProgress + (now - t0) / spin.duration);
@@ -244,14 +247,14 @@ export function Wheel({ segments, spin, label }: WheelProps) {
       if (t < 1) {
         raf = requestAnimationFrame(frame);
       } else {
-        animating.current = false;
+        finished = true;
         rotRef.current = final;
       }
     };
     raf = requestAnimationFrame(frame);
     return () => {
       cancelAnimationFrame(raf);
-      animating.current = false;
+      forgetUnfinished();
     };
     // Restart only for a new spin; remainingMs changes on every state update.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
