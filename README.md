@@ -59,13 +59,19 @@ Each app is its own Cloudflare Worker, served under a path:
 
 | Workflow      | Runs on                | Does                                                              |
 | ------------- | ---------------------- | ----------------------------------------------------------------- |
-| `ci.yml`      | Pull requests          | Commit messages, format, lint, types, tests, build                |
+| `ci.yml`      | Pull requests          | Dependencies, commits, format, lint, types, tests, build          |
 | `preview.yml` | Pull requests          | Preview of affected apps on every push; deleted on merge or close |
 | `deploy.yml`  | Push to `main`, manual | Production deploy of affected apps; a manual run deploys all      |
 
 `main` is protected by a repository ruleset. Changes arrive through pull requests, merged by rebase, once `checks` and the preview `deploy` job pass on a branch that is up to date with `main`.
 
 If a production deploy fails, run `deploy.yml` manually: the next push only considers its own changes.
+
+Automated review:
+
+- **CodeRabbit** comments on pull requests (`.coderabbit.yaml`). It is advisory.
+- **CodeQL** scans code through GitHub's default setup, configured in the repository settings.
+- **Dependabot** opens grouped update pull requests monthly. They get no preview, since they can't read secrets.
 
 Repository secrets: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 
