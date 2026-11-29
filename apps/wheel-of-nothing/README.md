@@ -1,0 +1,80 @@
+# Wheel of Nothing
+
+A party word game for a shared screen. The host opens a room on a TV or laptop, teams join on their phones, then spin the wheel, guess letters and solve the puzzle.
+
+Pages are a static Next.js export. One Cloudflare Worker serves them and the room API, and each room is a Durable Object that talks to every device over WebSockets.
+
+## Run it
+
+From the repository root, after `pnpm install`:
+
+```bash
+cd apps/wheel-of-nothing
+cp .dev.vars.example .dev.vars
+pnpm build        # static pages into dist/
+pnpm dev:worker   # wrangler dev on :8787
+```
+
+Open <http://localhost:8787/games/wheel-of-nothing/host/>, create a game and join it from another tab or window.
+
+`dev:worker` serves the built pages, so run `pnpm build` again after changing a screen. To work on the screens with live reload and no Worker, run `pnpm dev:mock` instead.
+
+`.dev.vars` allows localhost origins and `ALLOW_SPEED=1` (faster game timers; deployed Workers refuse any speed). Turnstile uses Cloudflare's always-pass test keys, which need network access.
+
+## Rehearsal
+
+Bot teams play full games against your local Worker while a referee checks every state the room sends: no leaked letters or hints, correct scoring and turn order, no stalls. It exits with an error on any violation. Start `pnpm dev:worker` first.
+
+### Watch it on the host screen
+
+1. Open the host screen and create a game.
+2. In another terminal, run `pnpm rehearsal --code ABC234` with your room code.
+3. Press **Start** on the host screen once the bots have joined, and **Play Again** between games.
+
+The game runs at real speed. Bots take 5 seats unless you set `--teams`; use fewer to leave seats for your own phones or tabs. A room holds 8 teams.
+
+### Run it headless
+
+```bash
+pnpm rehearsal                       # one game, 5 teams, timers 20x faster
+pnpm rehearsal --games 8 --teams 8
+```
+
+| Option      | Meaning                                     | Default                 |
+| ----------- | ------------------------------------------- | ----------------------- |
+| `--games N` | Games to play back to back                  | 1                       |
+| `--teams N` | Bot teams, 1 to 8                           | 5                       |
+| `--speed N` | Divide game timers by N (not with `--code`) | 20                      |
+| `--code C`  | Join a room opened on a host screen         | create and host one     |
+| `--url URL` | Where the Worker runs                       | `http://localhost:8787` |
+
+Bots work out answers from the sample puzzles, so the Worker must be using them (no `PUZZLES_FILE`). Don't edit files under `src/` during a run: `wrangler dev` reloads and drops the connections.
+
+## Tests
+
+| Command                | Covers                                                                       |
+| ---------------------- | ---------------------------------------------------------------------------- |
+| `pnpm test`            | Engine, client, referee and configuration, plus rooms in the Workers runtime |
+| `pnpm typecheck`       | Pages, Worker and tests                                                      |
+| `pnpm test:e2e`        | Browser tests against `next dev` and a mock room server                      |
+| `pnpm test:e2e:worker` | A full game in browsers against `wrangler dev` (needs `.dev.vars`)           |
+
+Browser tests use the installed Chrome. Set `PW_CHANNEL=chromium` to use Playwright's.
+
+## Layout
+
+| Path                           | What it is                                                 |
+| ------------------------------ | ---------------------------------------------------------- |
+| `src/app`                      | Pages                                                      |
+| `src/components`, `src/client` | Host and phone screens, room connection                    |
+| `src/engine`                   | Game rules: pure, with no I/O or timers                    |
+| `src/protocol`                 | Messages and public state shared by browser and Worker     |
+| `src/worker`                   | Worker entry and the room Durable Object                   |
+| `src/content`                  | Sample puzzles and their validator (never in page bundles) |
+| `scripts`                      | Build helpers, mock server and rehearsal                   |
+
+Room codes, tokens, origin checks and rate limits come from [`packages/room-kit`](../../packages/room-kit).
+
+## Puzzles
+
+The repository ships sample puzzles only. `PUZZLES_FILE` points the Worker at another deck, a JSON array of `{category, phrase, hint}`; `REQUIRE_PRIVATE_CONTENT=true` makes a missing, invalid or short (under 100 entries) deck fail the build.
