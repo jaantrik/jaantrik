@@ -1,7 +1,9 @@
 {
-  "extends": "@jaantrik/tsconfig/base.json",
+  "extends": "@jaantrik/tsconfig/nextjs.json",
   "compilerOptions": {
-    "allowImportingTsExtensions": true
+    "allowImportingTsExtensions": true,
+    "types": ["node"]
   },
-  "include": ["src", "tests", "*.config.ts"]
+  "include": ["src", "tests", "scripts", "*.config.ts", "next-env.d.ts"],
+  "exclude": ["node_modules", "out", "dist", ".next"]
 }
