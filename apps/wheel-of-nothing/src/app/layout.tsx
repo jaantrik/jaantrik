@@ -1,8 +1,15 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { DEFAULT_TAGLINE } from "../content/taglines.ts";
-import { GAME_DESCRIPTION, GAME_NAME, GAME_URL, SITE_URL } from "./site.ts";
+import { GAME_DESCRIPTION, GAME_NAME, GAME_PATH, GAME_URL, SITE_URL } from "./site.ts";
 import "./globals.css";
+
+const OG_IMAGE = {
+  url: `${GAME_PATH}/og.png`,
+  width: 1200,
+  height: 630,
+  alt: "Wheel of Nothing: Spin Big. Win Literally Nothing.",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -16,8 +23,14 @@ export const metadata: Metadata = {
     title: GAME_NAME,
     description: GAME_DESCRIPTION,
     url: GAME_URL,
+    images: [OG_IMAGE],
   },
-  twitter: { card: "summary_large_image", title: GAME_NAME, description: GAME_DESCRIPTION },
+  twitter: {
+    card: "summary_large_image",
+    title: GAME_NAME,
+    description: GAME_DESCRIPTION,
+    images: [OG_IMAGE.url],
+  },
 };
 
 // Pinch zoom stays allowed (accessibility).
