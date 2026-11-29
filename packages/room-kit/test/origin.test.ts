@@ -39,6 +39,11 @@ describe("origin allowlist", () => {
     expect(isAllowedOrigin("not a url", list)).toBe(false);
   });
 
+  it("rejects the same preview name under another account", () => {
+    const preview = parseOriginList("https://pr-*-wheel.example.workers.dev");
+    expect(isAllowedOrigin("https://pr-1-wheel.attacker.workers.dev", preview)).toBe(false);
+  });
+
   it("lets a wildcard cover part of one label, never a dot", () => {
     expect(isAllowedOrigin("https://pr-12-wheel.example.workers.dev", list)).toBe(true);
     expect(isAllowedOrigin("https://pr-1.evil-wheel.example.workers.dev", list)).toBe(false);

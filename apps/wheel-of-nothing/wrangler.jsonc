@@ -59,8 +59,8 @@
       },
     ],
     "vars": {
-      // Preview hosts look like https://pr-<number>-jaantrik-wheel-of-nothing.<subdomain>.workers.dev.
-      "ALLOWED_ORIGINS": "https://pr-*-jaantrik-wheel-of-nothing.*.workers.dev",
+      // Preview hosts look like https://pr-<number>-jaantrik-wheel-of-nothing.jaantrik.workers.dev.
+      "ALLOWED_ORIGINS": "https://pr-*-jaantrik-wheel-of-nothing.jaantrik.workers.dev",
       "TURNSTILE_SITE_KEY": "1x00000000000000000000AA",
       "TURNSTILE_SECRET_KEY": "1x0000000000000000000000000000000AA",
     },
