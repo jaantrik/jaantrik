@@ -41,10 +41,13 @@ type SoundName = (typeof FILES)[number];
 
 const TICK_THROTTLE_MS = 35;
 const AUTO_UNLOCK_WAIT_MS = 300;
+const MASTER_GAIN = 0.9;
 
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 let enabled = false;
+/** Bumped by every mute, so a slower auto-unlock can't switch sound back on. */
+let muteCount = 0;
 let loading: Promise<void> | null = null;
 const buffers = new Map<SoundName, AudioBuffer>();
 
@@ -59,7 +62,7 @@ function ensure(): AudioContext | null {
     if (!AC) return null;
     ctx = new AC();
     master = ctx.createGain();
-    master.gain.value = 0.9;
+    master.gain.value = MASTER_GAIN;
     master.connect(ctx.destination);
   }
   return ctx;
@@ -88,6 +91,7 @@ export function unlock(): void {
   const c = ensure();
   if (c && c.state !== "running") c.resume().catch(() => undefined);
   enabled = true;
+  if (master) master.gain.value = MASTER_GAIN;
   preload()?.catch(() => undefined);
 }
 
@@ -95,6 +99,7 @@ export function unlock(): void {
 export async function tryAutoUnlock(): Promise<boolean> {
   const c = ensure();
   if (!c) return false;
+  const mutesBefore = muteCount;
   if (c.state !== "running") {
     try {
       await Promise.race([
@@ -108,8 +113,9 @@ export async function tryAutoUnlock(): Promise<boolean> {
     }
   }
   // Re-read: `resume()` may have changed the state while we waited.
-  if (isRunning(c)) {
+  if (isRunning(c) && muteCount === mutesBefore) {
     enabled = true;
+    if (master) master.gain.value = MASTER_GAIN;
     return true;
   }
   return false;
@@ -120,8 +126,14 @@ function isRunning(c: AudioContext): boolean {
 }
 
 export function setEnabled(on: boolean): void {
-  if (on) unlock();
-  else enabled = false;
+  if (on) {
+    unlock();
+    return;
+  }
+  enabled = false;
+  muteCount++;
+  // Silence sounds already playing or scheduled, not just new ones.
+  if (master) master.gain.value = 0;
 }
 
 export function isEnabled(): boolean {
