@@ -32,7 +32,7 @@ describe("brand", () => {
   it("puzzles never reach the browser bundle", () => {
     // `import … from`, `export … from`, side-effect `import "…"`, `import("…")` and `require("…")`.
     const imports =
-      /\b(?:from|import|require)\s*\(?\s*["'][^"']*(?:content\/puzzles|sample-puzzles\.json)/;
+      /\b(?:from|import|require)\s*\(?\s*["'](?:#puzzles|[^"']*(?:content\/(?:puzzles|deck)|sample-puzzles\.json))/;
     expect(offenders(["src/app", "src/components", "src/lib"], imports)).toEqual([]);
   });
 });
