@@ -1,0 +1,15 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Versions shared by more than one package live here: use "catalog:" to consume them.
+catalogMode: prefer
+
+# Dependencies allowed to run install scripts.
+allowBuilds:
+  esbuild: true
+  workerd: true
+  lefthook: true
+
+catalog:
+  turbo: 2.11.13
