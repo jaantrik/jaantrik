@@ -9,20 +9,24 @@
   },
   "scripts": {
     "dev": "next dev",
+    "dev:worker": "wrangler dev",
     "build": "next build && node scripts/nest-export.ts",
     "test": "vitest run",
-    "typecheck": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json && tsc -p src/worker/tsconfig.json",
     "sounds": "node scripts/make-sounds.ts",
     "deploy:preview": "node scripts/prepare-deck.ts && node ../../scripts/deploy-preview.ts",
     "delete:preview": "node ../../scripts/delete-preview.ts"
   },
   "dependencies": {
+    "@jaantrik/room-kit": "workspace:*",
     "next": "16.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "valibot": "1.5.0"
   },
   "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.10.0",
+    "@cloudflare/workers-types": "catalog:",
     "@jaantrik/tsconfig": "workspace:*",
     "@types/node": "catalog:",
     "@types/react": "19.3.3",

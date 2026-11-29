@@ -1,0 +1,8 @@
+# Local overrides for `wrangler dev` (copy to .dev.vars). .dev.vars is never deployed.
+
+# Pages served by `wrangler dev` (8787) and `next dev` (3000) may create and join rooms.
+ALLOWED_ORIGINS=http://localhost:8787,http://127.0.0.1:8787,http://localhost:3000
+
+# Lets room creation ask for faster timers ({"speed": 20}) for rehearsals. Never set in
+# wrangler.jsonc: deployed Workers refuse any speed.
+ALLOW_SPEED=1

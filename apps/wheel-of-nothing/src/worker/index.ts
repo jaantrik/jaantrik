@@ -1,0 +1,133 @@
+// Worker entry. wrangler.jsonc runs it first only for /games/wheel-of-nothing/api/*; every other
+// request is served from static assets without it (or reaches it only when no asset matches).
+
+import {
+  allowByBinding,
+  claimRoomCode,
+  generateToken,
+  hashToken,
+  isAllowedOrigin,
+  parseOriginList,
+  RoomCodeExhaustedError,
+  verifyTurnstile,
+} from "@jaantrik/room-kit";
+import * as v from "valibot";
+import { GAME_PATH } from "../app/site.ts";
+import {
+  API_PATH,
+  CreateRoomRequest,
+  ROOM_CODE_ALPHABET,
+  ROOM_CODE_LENGTH,
+  ROOM_CODE_PATTERN,
+  type ApiError,
+  type CreateRoomResponse,
+} from "../protocol/messages.ts";
+import type { Env } from "./env.ts";
+
+export { Room } from "./room.ts";
+
+const API = `${GAME_PATH}${API_PATH}`;
+const ROOMS = `${API}/rooms`;
+const SOCKET_PATH = new RegExp(`^${ROOMS}/([^/]+)/ws$`);
+
+/** Largest create-room body accepted, in bytes. */
+const MAX_BODY = 4096;
+
+const NO_STORE = { "Cache-Control": "no-store" };
+
+function error(status: number, code: ApiError["error"], message: string): Response {
+  const body: ApiError = { error: code, message };
+  return Response.json(body, { status, headers: NO_STORE });
+}
+
+function clientIp(request: Request): string {
+  return request.headers.get("CF-Connecting-IP") ?? "unknown";
+}
+
+async function readBody(request: Request): Promise<unknown> {
+  const declared = Number(request.headers.get("Content-Length") ?? "0");
+  if (declared > MAX_BODY) return undefined;
+  const text = await request.text();
+  if (text.length > MAX_BODY) return undefined;
+  try {
+    const body: unknown = JSON.parse(text);
+    return body;
+  } catch {
+    return undefined;
+  }
+}
+
+async function createRoom(request: Request, env: Env): Promise<Response> {
+  const ip = clientIp(request);
+  if (!(await allowByBinding(env.CREATE_ROOM_LIMITER, ip))) {
+    return error(429, "rateLimited", "Too many new games from here. Try again in a minute.");
+  }
+  const parsed = v.safeParse(CreateRoomRequest, await readBody(request));
+  if (!parsed.success) return error(400, "badRequest", "Malformed request.");
+  const { turnstileToken, speed = 1 } = parsed.output;
+  // Speeding up timers is for tests and rehearsals only (plan 7.6): deployed Workers never
+  // have ALLOW_SPEED, so they refuse it outright.
+  if (speed !== 1 && env.ALLOW_SPEED !== "1") {
+    return error(403, "forbidden", "Timer speed can't be changed here.");
+  }
+  const check = await verifyTurnstile({
+    secret: env.TURNSTILE_SECRET_KEY ?? "",
+    token: turnstileToken,
+    remoteIp: ip,
+  });
+  if (!check.success) return error(403, "forbidden", "The human check failed. Try again.");
+
+  const hostToken = generateToken();
+  const hostTokenHash = await hashToken(hostToken);
+  try {
+    const { code } = await claimRoomCode(
+      { alphabet: ROOM_CODE_ALPHABET, length: ROOM_CODE_LENGTH },
+      async (candidate) => {
+        const stub = env.ROOMS.getByName(candidate);
+        return (await stub.init({ code: candidate, hostTokenHash, speed })) || false;
+      },
+    );
+    const body: CreateRoomResponse = { code, hostToken };
+    return Response.json(body, { status: 201, headers: NO_STORE });
+  } catch (cause) {
+    if (cause instanceof RoomCodeExhaustedError) {
+      return error(503, "unavailable", "Couldn't find a free room code. Try again.");
+    }
+    throw cause;
+  }
+}
+
+async function connect(request: Request, env: Env, code: string): Promise<Response> {
+  if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") {
+    return error(426, "badRequest", "Expected a WebSocket upgrade.");
+  }
+  if (!ROOM_CODE_PATTERN.test(code)) return error(404, "notFound", "No game with that code.");
+  if (!(await allowByBinding(env.CONNECT_LIMITER, clientIp(request)))) {
+    return error(429, "rateLimited", "Too many connections from here. Try again in a minute.");
+  }
+  return env.ROOMS.getByName(code).fetch(request);
+}
+
+async function api(request: Request, env: Env, path: string): Promise<Response> {
+  if (!isAllowedOrigin(request.headers.get("Origin"), parseOriginList(env.ALLOWED_ORIGINS))) {
+    return error(403, "forbidden", "This page can't start or join games.");
+  }
+  if (path === ROOMS) {
+    if (request.method !== "POST") return error(405, "badRequest", "Use POST.");
+    return createRoom(request, env);
+  }
+  const socket = SOCKET_PATH.exec(path);
+  if (socket?.[1] !== undefined) {
+    if (request.method !== "GET") return error(405, "badRequest", "Use GET.");
+    return connect(request, env, socket[1]);
+  }
+  return error(404, "notFound", "Not found.");
+}
+
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const { pathname } = new URL(request.url);
+    if (pathname === API || pathname.startsWith(`${API}/`)) return api(request, env, pathname);
+    return env.ASSETS.fetch(request);
+  },
+} satisfies ExportedHandler<Env>;
