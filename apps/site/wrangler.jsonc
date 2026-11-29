@@ -8,6 +8,5 @@
   "workers_dev": true,
   "preview_urls": true,
   "previews": {},
-  // jaantrik.dev still points at the old "jaantrik-coming-soon" Worker. Move it here with:
-  // "routes": [{ "pattern": "jaantrik.dev", "custom_domain": true }],
+  "routes": [{ "pattern": "jaantrik.dev", "custom_domain": true }],
 }
