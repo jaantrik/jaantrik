@@ -6,10 +6,12 @@ Want to help? Read the [contributing guide](CONTRIBUTING.md).
 
 ## Layout
 
-| Path                | What it is                                                  |
-| ------------------- | ----------------------------------------------------------- |
-| `apps/site`         | The `jaantrik.dev` homepage, `robots.txt` and sitemap index |
-| `packages/tsconfig` | Shared strict TypeScript presets                            |
+| Path                    | What it is                                                              |
+| ----------------------- | ----------------------------------------------------------------------- |
+| `apps/site`             | The `jaantrik.dev` homepage, `robots.txt` and sitemap index             |
+| `apps/wheel-of-nothing` | Wheel of Nothing: static pages plus the room Worker and Durable Object  |
+| `packages/room-kit`     | Room codes, tokens, Origin/Turnstile checks, rate limits, alarm helpers |
+| `packages/tsconfig`     | Shared strict TypeScript presets                                        |
 
 ## Getting started
 
@@ -34,6 +36,16 @@ pnpm --filter @jaantrik/site dev        # run one app
 - **Commits** follow [Conventional Commits](https://www.conventionalcommits.org), with the app or package as scope: `feat(site): add footer`. A git hook and CI enforce this.
 - **Dependencies** are declared by the package that imports them. Shared versions live in the catalog in `pnpm-workspace.yaml`. Internal packages use `workspace:*`.
 - **Secrets** never go in git. Use ignored `.env` or `.dev.vars` files and commit `.example` templates.
+
+### Wheel of Nothing rooms locally
+
+```bash
+cp apps/wheel-of-nothing/.dev.vars.example apps/wheel-of-nothing/.dev.vars
+pnpm --filter @jaantrik/wheel-of-nothing build      # static pages into dist/
+pnpm --filter @jaantrik/wheel-of-nothing dev:worker # wrangler dev on :8787
+```
+
+`.dev.vars` allows localhost origins and `ALLOW_SPEED=1` (faster timers for rehearsals; deployed Workers refuse any speed). Turnstile uses Cloudflare's always-pass test keys: send `{"turnstileToken": "XXXX.DUMMY.TOKEN.XXXX"}` to `POST /games/wheel-of-nothing/api/rooms`. `PUZZLES_FILE` points the bundle at another deck; `REQUIRE_PRIVATE_CONTENT=true` makes a missing, invalid or short (< 100) deck fail.
 
 ## Adding an app
 
