@@ -1,7 +1,7 @@
 // Light shape check for frames from the room. The server is trusted, so this only guards
 // against garbage (proxies, a future protocol version) rather than validating every field.
 
-import type { ServerMessage } from "../protocol/messages.ts";
+import { HEARTBEAT_PONG, type ServerMessage } from "../protocol/messages.ts";
 
 function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null && !Array.isArray(v);
@@ -35,7 +35,7 @@ function isServerMessage(m: Record<string, unknown>): m is ServerMessage & Recor
 
 /** Parse one text frame; null for heartbeats, malformed JSON and unknown messages. */
 export function parseServerMessage(raw: string): ServerMessage | null {
-  if (raw === "pong") return null;
+  if (raw === HEARTBEAT_PONG) return null;
   let data: unknown;
   try {
     data = JSON.parse(raw);
