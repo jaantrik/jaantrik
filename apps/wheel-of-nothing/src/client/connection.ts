@@ -199,7 +199,8 @@ export class RoomConnection {
   }
 
   private connect(): void {
-    this.detachSocket();
+    // A socket still connecting would otherwise stay open, holding a slot in the room.
+    this.dropSocket();
     let ws: SocketLike | null = null;
     // Events from a socket we've since replaced or dropped are ignored.
     const current = () => ws !== null && ws === this.socket;
@@ -296,13 +297,7 @@ export class RoomConnection {
     this.cancelPingTimer = this.deps.setInterval(() => {
       if (this.deps.now() - this.lastFrameAt > SILENCE_LIMIT_MS) {
         // Half-open: the network died without a close frame. Replace the socket.
-        const ws = this.socket;
-        this.detachSocket();
-        try {
-          ws?.close();
-        } catch {
-          // Already gone.
-        }
+        this.dropSocket();
         this.scheduleRetry(true);
         return;
       }
@@ -329,10 +324,15 @@ export class RoomConnection {
 
   private teardown(): void {
     this.cancelRetry();
+    this.dropSocket(1000);
+  }
+
+  /** Close the current socket, ignoring whatever it reports from now on. */
+  private dropSocket(code?: number): void {
     const ws = this.socket;
     this.detachSocket();
     try {
-      ws?.close(1000);
+      ws?.close(code);
     } catch {
       // Already closed.
     }
