@@ -8,6 +8,8 @@ const config: NextConfig = {
   basePath: BASE_PATH,
   trailingSlash: true,
   reactStrictMode: true,
+  // `next dev` would otherwise write an AGENTS.md into the app.
+  agentRules: false,
   images: { unoptimized: true },
   // Type checking runs separately with the repo's TypeScript (`pnpm typecheck`).
   typescript: { ignoreBuildErrors: true },
