@@ -558,8 +558,8 @@ export class Room extends DurableObject<Env> {
     if (att.reclaim) this.toHosts({ type: "reclaimCleared", requestId: att.reclaim.requestId });
     const reclaim = { requestId: generateId(), teamId };
     attachments.set(ws, { ...att, reclaim });
+    // No reply to the asker: its screen already says so, and takes any toast as the answer.
     this.toHosts(this.reclaimRequest(reclaim));
-    this.queue(ws, { type: "toast", text: "Asked the host to move your team to this phone…" });
   }
 
   private async resolveReclaim(
