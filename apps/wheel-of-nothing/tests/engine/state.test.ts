@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { sampleDeck, validateDeck } from "../../src/content/puzzles.ts";
-import { step } from "../../src/engine/engine.ts";
+import { createGame, step } from "../../src/engine/engine.ts";
 import { applyHostSettings, DEFAULT_SETTINGS } from "../../src/engine/settings.ts";
 import { Driver } from "./harness.ts";
 
@@ -90,6 +90,14 @@ describe("lobby settings", () => {
     expect(d.pub.totalRounds).toBe(1);
     d.send({ type: "start" }).send({ type: "updateSettings", settings: { totalRounds: 7 } });
     expect(d.pub.totalRounds).toBe(1);
+  });
+
+  it("a new game uses the chosen clock preset", () => {
+    expect(createGame({ settings: { clock: "off" } }).settings.turnTimeLimitMs).toBe(0);
+    expect(createGame({ settings: { clock: "normal" } }).settings).toMatchObject({
+      turnTimeLimitMs: 20_000,
+      solveTimeLimitMs: 45_000,
+    });
   });
 
   it("defaults to a relaxed clock", () => {
