@@ -43,6 +43,7 @@ Create `apps/<name>`, named `@jaantrik/<name>`. Turborepo and CI pick it up thro
 | `test`, `typecheck` | Run in CI and before every deploy            |
 | `deploy`            | Production deploy, usually `wrangler deploy` |
 | `deploy:preview`    | `wrangler preview --name "$PREVIEW_NAME"`    |
+| `delete:preview`    | `node ../../scripts/delete-preview.ts`       |
 
 Each app is its own Cloudflare Worker, served under a path:
 
@@ -54,18 +55,18 @@ Each app is its own Cloudflare Worker, served under a path:
 
 ## CI and deployment
 
-| Workflow      | Runs on                | Does                                                         |
-| ------------- | ---------------------- | ------------------------------------------------------------ |
-| `ci.yml`      | Pull requests, `main`  | Commit messages, format, lint, types, tests, build           |
-| `preview.yml` | Pull requests          | Preview deployment of affected apps                          |
-| `deploy.yml`  | Push to `main`, manual | Production deploy of affected apps; a manual run deploys all |
+| Workflow      | Runs on                | Does                                                              |
+| ------------- | ---------------------- | ----------------------------------------------------------------- |
+| `ci.yml`      | Pull requests, `main`  | Commit messages, format, lint, types, tests, build                |
+| `preview.yml` | Pull requests          | Preview of affected apps on every push; deleted on merge or close |
+| `deploy.yml`  | Push to `main`, manual | Production deploy of affected apps; a manual run deploys all      |
 
 If a production deploy fails, run `deploy.yml` manually: the next push only considers its own changes.
 
 Repository secrets: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 
-Previews are not deleted automatically. Remove old ones in the Cloudflare dashboard or with `wrangler preview delete`.
+Each pull request gets previews at `https://pr-<number>-<worker>.<subdomain>.workers.dev`, updated on every push and deleted when it is merged or closed.
 
-### Moving the domain
+### Domain
 
-`jaantrik.dev` is still served by the old `jaantrik-coming-soon` Worker. After `jaantrik-site` is deployed and checked on its `workers.dev` URL, move the custom domain to it (see `apps/site/wrangler.jsonc`). Keep the old Worker as a fallback.
+`apps/site` owns the `jaantrik.dev` custom domain. The previous `jaantrik-coming-soon` Worker remains as a fallback: reassign the domain to it in the Cloudflare dashboard if needed.
