@@ -50,6 +50,25 @@ async function playGame(): Promise<PlayedGame> {
   return { host, phones, hostToken, tokens, rowsWritten, writeCounts };
 }
 
+type Answers = Map<number, { phrase: string; hint: string }>;
+
+/** Where a client is in the game when a frame reaches it. */
+interface Progress {
+  round: number;
+  ended: boolean;
+  hintBought: boolean;
+}
+
+/** Only the answers of rounds that have ended may appear; the current hint also once bought. */
+function expectNoLeak(frame: string, answers: Answers, { round, ended, hintBought }: Progress) {
+  for (const [n, secret] of answers) {
+    if (n < round || (n === round && ended)) continue;
+    expect(frame, `round ${n} phrase leaked`).not.toContain(secret.phrase);
+    if (n === round && hintBought) continue;
+    expect(frame, `round ${n} hint leaked`).not.toContain(secret.hint);
+  }
+}
+
 /**
  * Plan 6.3: no client sees a phrase before its round ends, a hint before it is bought, or any
  * token except its own team token in its own `you` message.
@@ -57,7 +76,7 @@ async function playGame(): Promise<PlayedGame> {
 function checkSecrets({ host, phones, hostToken, tokens }: PlayedGame): void {
   const clients = [host, ...phones];
   // What each round's answer and hint were, from the host's view once the round ended.
-  const answers = new Map<number, { phrase: string; hint: string }>();
+  const answers: Answers = new Map();
   for (const m of host.messages) {
     if (m.type === "state" && m.state.roundResult && m.state.board?.hint) {
       answers.set(m.state.round, { phrase: m.state.roundResult.phrase, hint: m.state.board.hint });
@@ -109,13 +128,31 @@ function checkSecrets({ host, phones, hostToken, tokens }: PlayedGame): void {
             hintBought = true;
         }
       }
-      const secret = answers.get(round);
-      if (!secret || ended) continue;
-      expect(frame, `round ${round} phrase leaked`).not.toContain(secret.phrase);
-      if (!hintBought) expect(frame, `round ${round} hint leaked`).not.toContain(secret.hint);
+      expectNoLeak(frame, answers, { round, ended, hintBought });
     }
   }
 }
+
+describe("the secrecy check", () => {
+  const answers: Answers = new Map([
+    [1, { phrase: "FIRST PHRASE", hint: "first hint" }],
+    [2, { phrase: "SECOND PHRASE", hint: "second hint" }],
+  ]);
+  const betweenRounds = { round: 1, ended: true, hintBought: true };
+
+  it("allows the answer of a round that has ended", () => {
+    expect(() => expectNoLeak("FIRST PHRASE, first hint", answers, betweenRounds)).not.toThrow();
+  });
+
+  it("rejects a later round's answer or hint sent between rounds", () => {
+    expect(() => expectNoLeak("SECOND PHRASE", answers, betweenRounds)).toThrow(
+      "round 2 phrase leaked",
+    );
+    expect(() => expectNoLeak("second hint", answers, betweenRounds)).toThrow(
+      "round 2 hint leaked",
+    );
+  });
+});
 
 describe("a scripted 5-team, 5-round game", () => {
   it(
