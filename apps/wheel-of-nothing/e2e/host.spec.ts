@@ -23,9 +23,8 @@ test("a network name keeps its spaces", async ({ page }) => {
   await page.getByRole("button", { name: /add wi-fi qr/i }).click();
   await page.getByLabel("Network name").fill("Guest ");
   await page.getByRole("button", { name: "Show QR" }).click();
-  await expect(page.locator(".wifi-card svg title")).toHaveText("Wi-Fi QR code for Guest ", {
-    useInnerText: false,
-  });
+  // A pattern, because string matching ignores the very space being checked.
+  await expect(page.locator(".wifi-card svg title")).toHaveText(/^Wi-Fi QR code for Guest $/);
   await page.getByRole("button", { name: "Edit" }).click();
   await expect(page.getByLabel("Network name")).toHaveValue("Guest ");
 });
