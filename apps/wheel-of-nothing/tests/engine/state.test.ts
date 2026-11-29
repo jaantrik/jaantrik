@@ -34,6 +34,16 @@ describe("state handling", () => {
     expect(JSON.stringify(d.state)).toBe(snapshot);
   });
 
+  it("ignores an action while a long gap is still being caught up", () => {
+    const d = new Driver({ settings: { turnTimeLimitMs: 40_000, missDelayMs: 3000 } });
+    const [a] = d.join("A", "B");
+    d.send({ type: "start" });
+    d.now += 12 * 60 * 60 * 1000; // far more timeouts than one call processes
+    d.send({ type: "spin", teamId: a });
+    expect(d.state.phase).not.toBe("WHEEL_SPINNING");
+    expect(d.state.deadline?.at).toBeLessThanOrEqual(d.now); // still overdue: the room re-alarms
+  });
+
   it("catches up on several overdue timers in order", () => {
     const d = new Driver({ settings: { turnTimeLimitMs: 100 } });
     const [a, b] = d.join("A", "B");
