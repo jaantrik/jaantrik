@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "jaantrik-site",
+  "compatibility_date": "2026-11-27",
+  "assets": {
+    "directory": "./public",
+  },
+  "workers_dev": true,
+  "preview_urls": true,
+  "previews": {},
+  // jaantrik.dev still points at the old "jaantrik-coming-soon" Worker. Move it here with:
+  // "routes": [{ "pattern": "jaantrik.dev", "custom_domain": true }],
+}
