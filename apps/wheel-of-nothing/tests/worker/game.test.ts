@@ -3,7 +3,7 @@ import { runInDurableObject } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
 import type { ServerMessage } from "../../src/protocol/messages.ts";
 import type { PublicState } from "../../src/protocol/types.ts";
-import { act } from "./bot.ts";
+import { Bot } from "../../scripts/rehearsal/bot.ts";
 import { Client, createRoom, roomStub, sleep } from "./helpers.ts";
 
 const TEAMS = ["Owls", "Bats", "Foxes", "Otters", "Hares"];
@@ -34,6 +34,7 @@ async function playGame(): Promise<PlayedGame> {
     byTeam.set(teamId, phone);
   }
   host.send({ type: "start" });
+  const bots = new Map(phones.map((phone) => [phone, new Bot()]));
 
   // At 50x speed bots can outrun the room's per-socket message limit, so they stay under it.
   const pace = new SocketRateLimiter<Client>({ capacity: 10, perSecond: 4 });
@@ -48,7 +49,8 @@ async function playGame(): Promise<PlayedGame> {
     const s: PublicState | null = host.state;
     const phone = s?.currentTeamId ? byTeam.get(s.currentTeamId) : undefined;
     const mark = host.mark();
-    if (s && phone) act(s, phone, { idle: 0.03, wrongSolve: 0.06 });
+    const message = s && phone ? bots.get(phone)?.decide(s) : null;
+    if (message) phone?.send(message);
     // Wait for the room to move on (an action, a timer or the clock), then look again.
     await host.next("state", () => true, mark, 5000);
   }
