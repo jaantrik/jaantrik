@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "jaantrik-wheel-of-nothing",
+  "compatibility_date": "2026-11-27",
+  // Static assets only for now; the room Worker and Durable Object arrive in milestone M3.
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none",
+  },
+  "workers_dev": true,
+  "preview_urls": true,
+  "previews": {},
+  // Production routes (jaantrik.dev/games/wheel-of-nothing*) are added at go-live, with owner approval.
+}

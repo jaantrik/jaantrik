@@ -1,0 +1,2 @@
+# Only reachable on workers.dev and preview hosts: production routes start at the base path.
+/ /games/wheel-of-nothing/ 302

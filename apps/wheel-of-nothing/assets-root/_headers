@@ -1,0 +1,13 @@
+# Keep workers.dev and preview hostnames out of search results.
+https://:project.:subdomain.workers.dev/*
+  X-Robots-Tag: noindex
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# Game screens are for players, not search engines.
+/games/wheel-of-nothing/host/*
+  X-Robots-Tag: noindex
+/games/wheel-of-nothing/play/*
+  X-Robots-Tag: noindex
