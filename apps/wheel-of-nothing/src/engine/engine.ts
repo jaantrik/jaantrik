@@ -67,6 +67,7 @@ export function createGame(
     standings: null,
     deadline: null,
     decisionAt: null,
+    pausedClock: null,
   };
 }
 
@@ -76,7 +77,10 @@ export function step(state: GameState, event: GameEvent, ctx: StepContext): Step
   // If a very long gap left timers still overdue, the action is ignored; the next
   // alarm (due immediately) continues catching up.
   const caughtUp = g.settle();
-  if (caughtUp && event.type !== "alarm") g.handle(event);
+  if (caughtUp && event.type !== "alarm") {
+    g.handle(event);
+    g.syncClock();
+  }
   const next = g.s;
   return {
     state: next,
@@ -207,6 +211,7 @@ class Game {
           this.clockExpired();
           break;
       }
+      this.syncClock();
     }
     this.now = this.ctx.now;
     const pending = this.s.deadline;
@@ -217,8 +222,34 @@ class Game {
     this.s.deadline = { kind, at: this.now + ms, totalMs: ms };
   }
 
+  /**
+   * Stop the turn clock while no team in play is connected, so an abandoned game doesn't keep
+   * passing turns (and writing to storage). The first one back gets the time that was left.
+   * Other timers run on; whatever turn they lead to starts out paused.
+   */
+  syncClock(): void {
+    const s = this.s;
+    const present = s.activeTeamIds.some((id) => teamById(s, id)?.connected);
+    const d = s.deadline;
+    if (!present && d?.kind === "turnClock") {
+      s.pausedClock = {
+        remainingMs: d.at - this.now,
+        totalMs: d.totalMs,
+        decisionMs: s.decisionAt === null ? null : s.decisionAt - this.now,
+      };
+      s.deadline = null;
+      s.decisionAt = null;
+    } else if (present && s.pausedClock) {
+      const { remainingMs, totalMs, decisionMs } = s.pausedClock;
+      s.pausedClock = null;
+      s.deadline = { kind: "turnClock", at: this.now + remainingMs, totalMs };
+      s.decisionAt = decisionMs === null ? null : this.now + decisionMs;
+    }
+  }
+
   /** Fresh decision clock for the current team (none if the clock is off). */
   private armDecision(): void {
+    this.s.pausedClock = null;
     const ms = timer(this.s, "turnTimeLimitMs");
     if (ms > 0) {
       this.setDeadline("turnClock", ms);
@@ -409,6 +440,7 @@ class Game {
       standings: null,
       deadline: null,
       decisionAt: null,
+      pausedClock: null,
     } satisfies Partial<GameState>);
   }
 
@@ -524,6 +556,7 @@ class Game {
     const s = this.s;
     s.deadline = null;
     s.decisionAt = null;
+    s.pausedClock = null;
     s.locked = false;
     s.flash = null;
     const winner = s.isTieBreaker ? s.roundResult?.teamId : undefined;

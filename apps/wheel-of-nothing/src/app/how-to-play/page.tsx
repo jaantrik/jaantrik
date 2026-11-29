@@ -209,8 +209,8 @@ export default function Page() {
         </p>
         <h3>Turn clock</h3>
         <p>
-          A clock stops anyone from stalling. When it runs out, the turn passes. The host picks one
-          of three presets:
+          A clock stops anyone from stalling. When it runs out, the turn passes. It waits if every
+          team in play is offline. The host picks one of three presets:
         </p>
         <ul>
           <li>

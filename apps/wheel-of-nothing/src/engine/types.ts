@@ -75,6 +75,18 @@ export interface GameState {
    * answer, so backing out with Cancel can't restart the clock (source bug B3).
    */
   decisionAt: number | null;
+  /**
+   * A turn clock stopped because no team in play was connected, with the time it had left.
+   * It resumes when one returns. Absent in rooms stored before this field existed.
+   */
+  pausedClock?: PausedClock | null;
+}
+
+export interface PausedClock {
+  remainingMs: number;
+  totalMs: number;
+  /** What was left of the TURN_IDLE decision (see decisionAt). */
+  decisionMs: number | null;
 }
 
 type TeamEvent<T extends string, P = object> = { type: T; teamId: string } & P;
