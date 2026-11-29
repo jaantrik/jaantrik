@@ -9,6 +9,7 @@
     "build": "next build && node scripts/nest-export.ts",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json",
+    "sounds": "node scripts/make-sounds.ts",
     "deploy:preview": "node ../../scripts/deploy-preview.ts",
     "delete:preview": "node ../../scripts/delete-preview.ts"
   },
