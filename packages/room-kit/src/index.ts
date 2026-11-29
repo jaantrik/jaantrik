@@ -17,3 +17,9 @@ export {
   TOKEN_BYTES,
   verifyToken,
 } from "./tokens.ts";
+export {
+  TURNSTILE_VERIFY_URL,
+  verifyTurnstile,
+  type TurnstileOptions,
+  type TurnstileResult,
+} from "./turnstile.ts";
