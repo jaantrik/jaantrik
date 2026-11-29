@@ -5,33 +5,33 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
   <!-- Primary -->
-  <title>Jaantrik — Developer tools for React Native</title>
-  <meta name="description" content="Jaantrik /dʒantrɪk/ — Bengali for mechanical craft. Open-source developer tools for React Native. Built in public." />
+  <title>Jaantrik — AI-driven web, mobile & cloud development</title>
+  <meta name="description" content="Jaantrik is an AI-driven software development company building web apps, mobile apps and cloud infrastructure." />
   <meta name="author" content="Jaantrik" />
-  <meta name="keywords" content="react native, developer tools, open source, SDK, expo, mobile, jaantrik, nudge, survey" />
+  <meta name="keywords" content="jaantrik, AI software development, web development, mobile app development, cloud infrastructure, DevOps" />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://jaantrik.dev" />
 
   <!-- Open Graph -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Jaantrik" />
-  <meta property="og:title" content="Jaantrik — Developer tools for React Native" />
-  <meta property="og:description" content="Bengali for mechanical craft. Open-source developer tools for React Native. Built in public." />
+  <meta property="og:title" content="Jaantrik — AI-driven web, mobile & cloud development" />
+  <meta property="og:description" content="Jaantrik is an AI-driven software development company building web apps, mobile apps and cloud infrastructure." />
   <meta property="og:url" content="https://jaantrik.dev" />
   <meta property="og:image" content="https://jaantrik.dev/og.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Jaantrik — Developer tools for React Native" />
+  <meta property="og:image:alt" content="Jaantrik — AI-driven web, mobile & cloud development" />
   <meta property="og:locale" content="en_US" />
 
   <!-- Twitter / X -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:site" content="@jaantrik" />
   <meta name="twitter:creator" content="@jaantrik" />
-  <meta name="twitter:title" content="Jaantrik — Developer tools for React Native" />
-  <meta name="twitter:description" content="Bengali for mechanical craft. Open-source developer tools for React Native. Built in public." />
+  <meta name="twitter:title" content="Jaantrik — AI-driven web, mobile & cloud development" />
+  <meta name="twitter:description" content="Jaantrik is an AI-driven software development company building web apps, mobile apps and cloud infrastructure." />
   <meta name="twitter:image" content="https://jaantrik.dev/og.png" />
-  <meta name="twitter:image:alt" content="Jaantrik — Developer tools for React Native" />
+  <meta name="twitter:image:alt" content="Jaantrik — AI-driven web, mobile & cloud development" />
 
   <!-- Theme colour — updated by JS on toggle -->
   <meta name="theme-color" content="#FFFEF0" id="meta-theme-color" />
@@ -281,41 +281,6 @@
       50%       { opacity: 0.3; }
     }
 
-    /* ── Terminal ── */
-    .terminal {
-      background: var(--indigo-dim);
-      border: var(--border);
-      padding: 12px 16px;
-      font-size: 0.82rem;
-      color: var(--ink);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 32px;
-      transition: background 0.2s, border 0.2s;
-    }
-
-    .terminal .prompt {
-      color: var(--indigo);
-      font-weight: 700;
-      user-select: none;
-    }
-
-    .cursor {
-      display: inline-block;
-      width: 9px;
-      height: 1.1em;
-      background: var(--indigo);
-      vertical-align: middle;
-      margin-left: 2px;
-      animation: blink 1s step-end infinite;
-    }
-
-    @keyframes blink {
-      0%, 100% { opacity: 1; }
-      50%       { opacity: 0; }
-    }
-
     /* ── Links ── */
     .links {
       display: flex;
@@ -358,8 +323,8 @@
 
     /* ── Reduced motion ── */
     @media (prefers-reduced-motion: reduce) {
-      .status-dot, .cursor { animation: none; }
-      html, body, .card, .terminal, body::before { transition: none; }
+      .status-dot { animation: none; }
+      html, body, .card, body::before { transition: none; }
     }
   </style>
 </head>
@@ -440,21 +405,14 @@
     <div class="divider" role="separator"></div>
 
     <p class="tagline">
-      Developer tools for <strong>React Native</strong>.<br />
-      Open source. Built in public.
+      AI-driven software development.<br />
+      <strong>Web</strong>, <strong>mobile</strong> and <strong>cloud</strong>, engineered end to end.
     </p>
 
     <div class="status" role="status" aria-live="polite">
       <span class="status-dot" aria-hidden="true"></span>
       Building in progress
     </div>
-
-    <div class="terminal" aria-label="npm install command">
-      <span class="prompt" aria-hidden="true">$</span>
-      <span>npm install @jaantrik/nudge</span>
-      <span class="cursor" aria-hidden="true"></span>
-    </div>
-
     <nav class="links" aria-label="Jaantrik links">
       <a href="https://github.com/jaantrik"
          target="_blank" rel="noopener noreferrer">GitHub</a>
