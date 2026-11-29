@@ -119,10 +119,25 @@ async function createRoom(request: Request, env: Env): Promise<Response> {
   }
 }
 
+function isUpgrade(request: Request): boolean {
+  return request.headers.get("Upgrade")?.toLowerCase() === "websocket";
+}
+
+/**
+ * One of our pages asking about a room with a plain GET, to learn why its socket failed.
+ * Browsers send no Origin on a same-origin GET, but do say where it came from.
+ */
+function isOwnProbe(request: Request): boolean {
+  return (
+    request.method === "GET" &&
+    !isUpgrade(request) &&
+    request.headers.get("Origin") === null &&
+    request.headers.get("Sec-Fetch-Site") === "same-origin"
+  );
+}
+
+/** Upgrades to the room's socket; without an upgrade, the room answers 404 or 426. */
 async function connect(request: Request, env: Env, code: string): Promise<Response> {
-  if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") {
-    return error(426, "badRequest", "Expected a WebSocket upgrade.");
-  }
   if (!ROOM_CODE_PATTERN.test(code)) return error(404, "notFound", "No game with that code.");
   if (!(await allowByBinding(env.CONNECT_LIMITER, clientIp(request)))) {
     return error(429, "rateLimited", "Too many connections from here. Try again in a minute.");
@@ -131,14 +146,17 @@ async function connect(request: Request, env: Env, code: string): Promise<Respon
 }
 
 async function api(request: Request, env: Env, path: string): Promise<Response> {
-  if (!isAllowedOrigin(request.headers.get("Origin"), parseOriginList(env.ALLOWED_ORIGINS))) {
+  const socket = SOCKET_PATH.exec(path);
+  const allowed =
+    isAllowedOrigin(request.headers.get("Origin"), parseOriginList(env.ALLOWED_ORIGINS)) ||
+    (socket !== null && isOwnProbe(request));
+  if (!allowed) {
     return error(403, "forbidden", "This page can't start or join games.");
   }
   if (path === ROOMS) {
     if (request.method !== "POST") return error(405, "badRequest", "Use POST.");
     return createRoom(request, env);
   }
-  const socket = SOCKET_PATH.exec(path);
   if (socket?.[1] !== undefined) {
     if (request.method !== "GET") return error(405, "badRequest", "Use GET.");
     return connect(request, env, socket[1]);

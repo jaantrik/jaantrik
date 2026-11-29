@@ -105,6 +105,13 @@ describe("POST /api/rooms", () => {
   });
 });
 
+/** A page's plain GET of a room's socket URL: no Origin, only where it came from. */
+function probe(code: string, site: string): Promise<Response> {
+  return exports.default.fetch(`${BASE}/rooms/${code}/ws`, {
+    headers: { "Sec-Fetch-Site": site, "CF-Connecting-IP": freshIp() },
+  });
+}
+
 describe("GET /api/rooms/{code}/ws", () => {
   it("needs a WebSocket upgrade", async () => {
     const { code } = await createRoom();
@@ -118,6 +125,24 @@ describe("GET /api/rooms/{code}/ws", () => {
     const { code } = await createRoom();
     expect((await openSocket(code, { origin: null })).status).toBe(403);
     expect((await openSocket(code, { origin: "https://evil.example" })).status).toBe(403);
+  });
+
+  // How the client tells "no such room" from a network error: browsers hide the status of a
+  // failed upgrade, and send no Origin on a same-origin GET.
+  it("tells our own pages whether a room exists", async () => {
+    const { code } = await createRoom();
+    expect((await probe(code, "same-origin")).status).toBe(426);
+    expect((await probe("AAAAAA", "same-origin")).status).toBe(404);
+    expect((await probe(code, "cross-site")).status).toBe(403);
+    expect((await probe(code, "same-site")).status).toBe(403);
+  });
+
+  it("still needs an Origin to upgrade", async () => {
+    const { code } = await createRoom();
+    const res = await exports.default.fetch(`${BASE}/rooms/${code}/ws`, {
+      headers: { Upgrade: "websocket", "Sec-Fetch-Site": "same-origin" },
+    });
+    expect(res.status).toBe(403);
   });
 
   it("is 404 for malformed and unknown codes", async () => {
