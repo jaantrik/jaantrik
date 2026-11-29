@@ -1,6 +1,7 @@
 // Generic pieces for realtime party-game rooms on Cloudflare Workers and Durable Objects.
 // No game rules live here.
 
+export { AlarmScheduler, earliest, needsEarlierAlarm, type AlarmStorage } from "./alarm.ts";
 export {
   claimRoomCode,
   generateRoomCode,
@@ -15,6 +16,13 @@ export {
   WindowLimiter,
   type RateLimitBinding,
 } from "./rate-limit.ts";
+export {
+  attachmentAccessor,
+  MAX_ATTACHMENT_BYTES,
+  textFrame,
+  type AttachableSocket,
+  type AttachmentAccessor,
+} from "./sockets.ts";
 export {
   generateId,
   generateToken,
