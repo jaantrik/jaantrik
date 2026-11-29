@@ -1,0 +1,179 @@
+/* Wheel of Nothing: playful color-block theme. */
+:root {
+  --ink: #18181b;
+  --paper: #fff7ed;
+  --white: #ffffff;
+  --coral: #ff6b6b;
+  --blue: #3b82f6;
+  --mint: #34d399;
+  --yellow: #facc15;
+  --lavender: #a78bfa;
+  --orange: #fb923c;
+  --pink: #f472b6;
+  --teal: #2dd4bf;
+  --muted: #52525b;
+  --outline: 3px solid var(--ink);
+  --shadow: 5px 5px 0 var(--ink);
+  --shadow-sm: 3px 3px 0 var(--ink);
+  --radius: 18px;
+  --font:
+    "Arial Rounded MT Bold", "Nunito", "Trebuchet MS", system-ui, -apple-system, "Segoe UI",
+    sans-serif;
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  min-height: 100dvh;
+  background-image: radial-gradient(rgba(24, 24, 27, 0.08) 1.5px, transparent 1.5px);
+  background-size: 22px 22px;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+
+/* ── Shared primitives ── */
+.pop-card {
+  border: var(--outline);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  background: var(--white);
+}
+
+.pop-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  font: inherit;
+  font-weight: 900;
+  font-size: 1.25rem;
+  color: var(--ink);
+  text-decoration: none;
+  padding: 0.75em 1.5em;
+  border: var(--outline);
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+  background: var(--white);
+  cursor: pointer;
+  transition:
+    transform 0.08s ease,
+    box-shadow 0.08s ease;
+}
+.pop-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+.pop-btn:active {
+  transform: translate(4px, 4px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+.pop-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: var(--shadow-sm);
+}
+
+.pop-coral {
+  background: var(--coral);
+}
+.pop-blue {
+  background: var(--blue);
+  color: var(--white);
+}
+.pop-mint {
+  background: var(--mint);
+}
+.pop-yellow {
+  background: var(--yellow);
+}
+.pop-lavender {
+  background: var(--lavender);
+}
+
+/* ── Logo ── */
+.logo {
+  text-align: center;
+}
+.logo-title {
+  margin: 0;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  text-shadow: 4px 4px 0 var(--yellow);
+}
+.logo-title span {
+  color: var(--coral);
+  text-shadow: 4px 4px 0 var(--ink);
+}
+.logo-lg .logo-title {
+  font-size: clamp(2.5rem, 7vw, 5.5rem);
+}
+.logo-md .logo-title {
+  font-size: clamp(2rem, 4vw, 3rem);
+}
+.logo-sm .logo-title {
+  font-size: 1.6rem;
+  text-shadow: 3px 3px 0 var(--yellow);
+}
+.logo-tagline {
+  margin: 0.6em 0 0;
+  font-weight: 900;
+  font-size: clamp(1rem, 2vw, 1.4rem);
+  color: var(--muted);
+}
+
+/* ── Simple content pages ── */
+.page {
+  width: min(100% - 32px, 880px);
+  margin: 0 auto;
+  padding: 40px 0 64px;
+}
+.page h2 {
+  margin-top: 2em;
+}
+.page p,
+.page li {
+  line-height: 1.6;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
