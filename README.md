@@ -1,2 +1,71 @@
 # Jaantrik
-Developer tools for React Native.
+
+Monorepo for [jaantrik.dev](https://jaantrik.dev): web apps and games now, native apps later.
+
+## Layout
+
+| Path                | What it is                                                  |
+| ------------------- | ----------------------------------------------------------- |
+| `apps/site`         | The `jaantrik.dev` homepage, `robots.txt` and sitemap index |
+| `packages/tsconfig` | Shared strict TypeScript presets                            |
+
+## Getting started
+
+Requires Node 24 (see `.nvmrc`) and pnpm (version pinned in `package.json`).
+
+```bash
+pnpm install                            # also installs the git hooks
+pnpm --filter @jaantrik/site dev        # run one app
+```
+
+| Command                             | Does                                |
+| ----------------------------------- | ----------------------------------- |
+| `pnpm build`                        | Build everything                    |
+| `pnpm test`                         | Run tests                           |
+| `pnpm typecheck`                    | Type-check packages and root config |
+| `pnpm lint` / `pnpm lint:fix`       | Oxlint, including type-aware rules  |
+| `pnpm format` / `pnpm format:check` | Oxfmt                               |
+
+## Conventions
+
+- **TypeScript only**, in strict mode. Extend a preset from `@jaantrik/tsconfig`.
+- **Commits** follow [Conventional Commits](https://www.conventionalcommits.org), with the app or package as scope: `feat(site): add footer`. A git hook and CI enforce this.
+- **Dependencies** are declared by the package that imports them. Shared versions live in the catalog in `pnpm-workspace.yaml`. Internal packages use `workspace:*`.
+- **Secrets** never go in git. Use ignored `.env` or `.dev.vars` files and commit `.example` templates.
+
+## Adding an app
+
+Create `apps/<name>`, named `@jaantrik/<name>`. Turborepo and CI pick it up through these scripts:
+
+| Script              | Purpose                                      |
+| ------------------- | -------------------------------------------- |
+| `dev`, `build`      | Local development and production build       |
+| `test`, `typecheck` | Run in CI and before every deploy            |
+| `deploy`            | Production deploy, usually `wrangler deploy` |
+| `deploy:preview`    | `wrangler preview --name "$PREVIEW_NAME"`    |
+
+Each app is its own Cloudflare Worker, served under a path:
+
+- Route `jaantrik.dev/<area>/<app>` and `jaantrik.dev/<area>/<app>/*` to it.
+- Set the framework's base path to match, and use `https://jaantrik.dev/...` canonical URLs.
+- Add its sitemap to `apps/site/public/sitemap.xml`.
+- Send `X-Robots-Tag: noindex` on `workers.dev` and preview hostnames.
+- All paths share one origin, including cookies and storage. Namespace storage keys, and use a subdomain for anything with sensitive logins or third-party code.
+
+## CI and deployment
+
+| Workflow      | Runs on                | Does                                                         |
+| ------------- | ---------------------- | ------------------------------------------------------------ |
+| `ci.yml`      | Pull requests, `main`  | Commit messages, format, lint, types, tests, build           |
+| `preview.yml` | Pull requests          | Preview deployment of affected apps                          |
+| `deploy.yml`  | Push to `main`, manual | Production deploy of affected apps; a manual run deploys all |
+
+If a production deploy fails, run `deploy.yml` manually: the next push only considers its own changes.
+
+Repository secrets: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+
+Previews are not deleted automatically. Remove old ones in the Cloudflare dashboard or with `wrangler preview delete`.
+
+### Moving the domain
+
+`jaantrik.dev` is still served by the old `jaantrik-coming-soon` Worker. After `jaantrik-site` is deployed and checked on its `workers.dev` URL, move the custom domain to it (see `apps/site/wrangler.jsonc`). Keep the old Worker as a fallback.
