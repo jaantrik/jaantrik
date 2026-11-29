@@ -32,9 +32,13 @@ export class AlarmScheduler {
 
   constructor(private readonly storage: AlarmStorage) {}
 
-  /** Call first thing in alarm(): the alarm that fired is no longer pending. */
+  /**
+   * Call first thing in alarm(). The alarm that fired is usually gone, but a retried or manual
+   * invocation may leave one pending, so the next ensure() reads storage again (a read, not a
+   * write) instead of assuming.
+   */
   fired(): void {
-    this.scheduled = null;
+    this.scheduled = undefined;
   }
 
   /** Make sure the alarm fires no later than `at` (null: nothing to wait for). */
