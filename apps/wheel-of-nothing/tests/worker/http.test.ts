@@ -50,6 +50,33 @@ describe("POST /api/rooms", () => {
     expect(huge.status).toBe(400);
   });
 
+  it("stops reading a body without Content-Length once it passes the limit", async () => {
+    const chunk = new Uint8Array(1024).fill(32);
+    let pulled = 0;
+    let cancelled = false;
+    // An endless body: the request only finishes if the Worker gives up on it.
+    const body = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        pulled += chunk.byteLength;
+        if (pulled > 1024 * 1024) controller.error(new Error("read far past the limit"));
+        else controller.enqueue(chunk);
+      },
+      cancel() {
+        cancelled = true;
+      },
+    });
+    const request = new Request(`${BASE}/rooms`, {
+      method: "POST",
+      headers: { Origin: TEST_ORIGIN, "CF-Connecting-IP": freshIp() },
+      body,
+    });
+    expect(request.headers.get("Content-Length")).toBeNull();
+    const res = await worker.fetch(request, env);
+    expect(res.status).toBe(400);
+    expect(cancelled).toBe(true);
+    expect(pulled).toBeLessThanOrEqual(8 * 1024);
+  });
+
   it("rate-limits room creation per IP", async () => {
     const ip = freshIp();
     const statuses: number[] = [];
