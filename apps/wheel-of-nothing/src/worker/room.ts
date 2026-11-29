@@ -44,6 +44,11 @@ export const IDLE_MS = 2 * 60 * 60 * 1000;
 export const MAX_AGE_MS = 12 * 60 * 60 * 1000;
 /** Open sockets per room: 8 teams on a couple of devices each, the host and some slack. */
 export const MAX_SOCKETS = 40;
+/**
+ * How many of those may be waiting to say hello. One more closes the oldest, so silent
+ * connections can neither fill the room nor keep a new device out.
+ */
+export const MAX_PENDING_SOCKETS = 10;
 /** A socket must say hello within this time. */
 export const HELLO_TIMEOUT_MS = 15_000;
 
@@ -276,6 +281,7 @@ export class Room extends DurableObject<Env> {
       );
     }
     this.sweep(now);
+    this.makeRoomForPending();
     if (this.openSockets().length >= MAX_SOCKETS) {
       await this.flush(now);
       return Response.json(
@@ -722,6 +728,17 @@ export class Room extends DurableObject<Env> {
       if (now - seen > STALE_SOCKET_MS) this.close(ws, CLOSE.stale, "No heartbeat.");
     }
     this.syncConnections(now);
+  }
+
+  /** Close the longest-waiting silent sockets, leaving room for one more. */
+  private makeRoomForPending(): void {
+    const pending = this.openSockets()
+      .filter(({ att }) => att.role === "pending")
+      .toSorted((a, b) => a.att.connectedAt - b.att.connectedAt);
+    const excess = Math.max(0, pending.length - MAX_PENDING_SOCKETS + 1);
+    for (const { ws } of pending.slice(0, excess)) {
+      this.close(ws, CLOSE.rateLimited, "Too many connections waiting.");
+    }
   }
 
   /** A newer device took this one's place: tell it, then close it. */
