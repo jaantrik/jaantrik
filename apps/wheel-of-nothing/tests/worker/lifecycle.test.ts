@@ -1,5 +1,5 @@
 import { evictDurableObject, runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { CLOSE, STALE_SOCKET_MS } from "../../src/protocol/messages.ts";
 import { IDLE_MS, MAX_AGE_MS } from "../../src/worker/room.ts";
 import { answer } from "./bot.ts";
@@ -22,7 +22,8 @@ async function startedGame(speed: number) {
 
 describe("resuming after the Durable Object is evicted", () => {
   it("finishes a spin that was in flight", async () => {
-    const { code, host, a, stub } = await startedGame(20);
+    // Real speed, so the spin can't resolve during the eviction or the late player's hello.
+    const { code, host, a, stub } = await startedGame(1);
     a.send({ type: "spin" });
     const spinning = await host.waitForState((s) => s.phase === "WHEEL_SPINNING");
     await evictDurableObject(stub);
@@ -31,7 +32,15 @@ describe("resuming after the Durable Object is evicted", () => {
     const late = await Client.player(code);
     expect(late.state?.phase).toBe("WHEEL_SPINNING");
     expect(late.state?.wheel.spin?.id).toBe(spinning.wheel.spin?.id);
-    // ...and the alarm still resolves it, for sockets that were connected before the eviction too.
+    // ...and once it is due, the alarm resolves it, also for sockets from before the eviction.
+    await runInDurableObject(stub, (_room, state) => {
+      state.storage.sql.exec(
+        "UPDATE room SET game = json_set(game, '$.deadline.at', ?) WHERE id = 1",
+        Date.now() - 1000,
+      );
+    });
+    await evictDurableObject(stub);
+    expect(await runDurableObjectAlarm(stub)).toBe(true);
     await host.waitForState((s) => s.phase !== "WHEEL_SPINNING");
     await late.waitForState((s) => s.phase !== "WHEEL_SPINNING");
   });
@@ -90,12 +99,8 @@ describe("alarms", () => {
   });
 });
 
-/** Backdate a room field, reload the room and run its alarm. */
-async function expire(field: "createdAt" | "lastActiveAt", ago: number) {
-  const { code, hostToken } = await createRoom();
-  const host = await Client.host(code, hostToken);
-  const phone = await Client.player(code);
-  await phone.join("Owls");
+/** Backdate a room field and reload the room. */
+async function backdate(code: string, field: "createdAt" | "lastActiveAt", ago: number) {
   const stub = roomStub(code);
   await runInDurableObject(stub, (_room, state) => {
     state.storage.sql.exec(
@@ -104,6 +109,16 @@ async function expire(field: "createdAt" | "lastActiveAt", ago: number) {
     );
   });
   await evictDurableObject(stub); // reload the backdated row
+  return stub;
+}
+
+/** Backdate a room field, reload the room and run its alarm. */
+async function expire(field: "createdAt" | "lastActiveAt", ago: number) {
+  const { code, hostToken } = await createRoom();
+  const host = await Client.host(code, hostToken);
+  const phone = await Client.player(code);
+  await phone.join("Owls");
+  const stub = await backdate(code, field, ago);
   expect(await runDurableObjectAlarm(stub)).toBe(true);
   return { code, host, phone, stub };
 }
@@ -126,6 +141,32 @@ describe("expiry", () => {
     expect((await openSocket(code)).status).toBe(404);
   });
 
+  it("ends on a message that arrives before the late alarm", async () => {
+    const { code, hostToken } = await createRoom();
+    const host = await Client.host(code, hostToken);
+    await backdate(code, "lastActiveAt", IDLE_MS + 1000);
+    host.send({ type: "updateSettings", settings: { totalRounds: 3 } });
+    expect(await host.waitForClose()).toMatchObject({ code: CLOSE.roomEnded });
+    expect(host.state?.settings.totalRounds).not.toBe(3);
+    expect((await openSocket(code)).status).toBe(404);
+  });
+
+  it("tries again if deleting the storage fails", async () => {
+    const { code } = await createRoom();
+    const stub = await backdate(code, "lastActiveAt", IDLE_MS + 1000);
+    const tables = await runInDurableObject(stub, async (room, state) => {
+      const failure = vi.spyOn(state.storage, "deleteAll").mockRejectedValueOnce(new Error("no"));
+      await expect(room.alarm()).rejects.toThrow("no");
+      expect(await state.storage.getAlarm()).not.toBeNull();
+      await room.alarm();
+      failure.mockRestore();
+      return state.storage.sql
+        .exec("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'room'")
+        .toArray().length;
+    });
+    expect(tables).toBe(0);
+  });
+
   it("does not end a room that is still in use", async () => {
     const { code, hostToken } = await createRoom();
     const host = await Client.host(code, hostToken);
@@ -135,6 +176,36 @@ describe("expiry", () => {
       state.storage.getAlarm(),
     );
     expect(alarm).toBeGreaterThan(Date.now() + IDLE_MS - 60_000);
+  });
+});
+
+describe("reclaiming a team", () => {
+  it("leaves the old phone in charge if the new token can't be stored", async () => {
+    const { code, hostToken } = await createRoom();
+    const host = await Client.host(code, hostToken);
+    const oldPhone = await Client.player(code);
+    const { teamId, token } = await oldPhone.join("Owls");
+    const newPhone = await Client.player(code);
+    newPhone.send({ type: "reclaim", teamId });
+    const { requestId } = await host.next("reclaimRequest");
+    const stub = roomStub(code);
+    await runInDurableObject(stub, async (room, state) => {
+      state.storage.sql.exec(
+        "CREATE TRIGGER fail BEFORE UPDATE ON room BEGIN SELECT RAISE(ABORT, 'disk full'); END",
+      );
+      const hostSocket = state.getWebSockets().find((ws) => {
+        const att: unknown = ws.deserializeAttachment();
+        return typeof att === "object" && att !== null && "role" in att && att.role === "host";
+      });
+      if (!hostSocket) throw new Error("no host socket");
+      const approve = JSON.stringify({ type: "resolveReclaim", requestId, approve: true });
+      await expect(room.webSocketMessage(hostSocket, approve)).rejects.toThrow("disk full");
+      state.storage.sql.exec("DROP TRIGGER fail");
+    });
+    expect(oldPhone.closed).toBeNull();
+    expect(newPhone.messages).not.toContainEqual(expect.objectContaining({ teamId }));
+    const again = await Client.player(code, token);
+    expect(again.messages).toContainEqual({ type: "you", teamId });
   });
 });
 

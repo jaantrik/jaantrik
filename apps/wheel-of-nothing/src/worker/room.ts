@@ -233,18 +233,21 @@ export class Room extends DurableObject<Env> {
     return true;
   }
 
-  /** Close every socket and delete everything this room stored. */
+  /**
+   * Close every socket and delete everything this room stored. The room is only forgotten once
+   * that worked, so if it fails, the retried alarm or the next request tries again.
+   */
   private async endRoom(): Promise<void> {
     for (const ws of this.ctx.getWebSockets())
       this.close(ws, CLOSE.roomEnded, "This game has ended.");
+    await this.ctx.storage.deleteAll();
+    await this.alarms.clear();
     this.meta = null;
     this.game = null;
     this.dirty = false;
     this.fx = [];
     this.outbox = [];
     this.wantsState.clear();
-    await this.alarms.clear();
-    await this.ctx.storage.deleteAll();
   }
 
   // ───────────────────────── events in ─────────────────────────
@@ -291,6 +294,8 @@ export class Room extends DurableObject<Env> {
       this.close(ws, CLOSE.roomEnded, "This game has ended.");
       return;
     }
+    // The expiry alarm can run late; a message must not revive a room that is due to end.
+    if (now >= this.expiresAt(this.meta)) return this.endRoom();
     if (!this.socketLimiter.take(ws, now)) {
       this.reject(ws, "rateLimited", "Too many messages.", CLOSE.rateLimited);
       return this.afterClose(ws, att, now);
@@ -553,10 +558,21 @@ export class Room extends DurableObject<Env> {
       this.queue(asker.ws, { type: "toast", text });
       return;
     }
-    // The new token replaces the old one, so the old device can't come back with it.
-    this.meta.teamTokens[teamId] = tokenHash;
+    // The new token replaces the old one, so the old device can't come back with it. Store it
+    // before any socket changes hands: if the write fails, the old phone keeps the team.
+    const { meta } = this;
+    this.meta = {
+      ...meta,
+      lastActiveAt: now,
+      teamTokens: { ...meta.teamTokens, [teamId]: tokenHash },
+    };
+    try {
+      this.persist();
+    } catch (cause) {
+      this.meta = meta;
+      throw cause;
+    }
     this.dirty = true;
-    this.meta.lastActiveAt = now;
     const name = this.teamName(teamId);
     for (const other of this.openSockets(asker.ws)) {
       if (other.att.teamId === teamId) this.replace(other.ws, `Another phone took over ${name}.`);
