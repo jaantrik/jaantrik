@@ -78,7 +78,9 @@ export class Referee {
       fail(`turn went to ${name(s.currentTeamId)}, not to NEXT UP ${name(p.nextTeamId)}`);
     }
 
-    const newGame = newRound && s.round === 1;
+    // A one-round game played again goes straight from its results back to round 1.
+    const replayed = p.phase === "GAME_OVER" && s.phase !== "GAME_OVER";
+    const newGame = replayed || (newRound && s.round === 1);
     const solve = s.phase === "ROUND_OVER" && p.phase !== "ROUND_OVER" ? s.roundResult : null;
     if (!newGame && s.phase !== "LOBBY") {
       for (const t of s.teams) {
@@ -92,6 +94,9 @@ export class Referee {
     }
 
     if (solve) {
+      if (solve.teamId !== p.currentTeamId) {
+        fail(`${name(solve.teamId)} was paid for a solve outside their turn`);
+      }
       const { minSolveBonus } = s.settings;
       if (solve.payout < minSolveBonus) {
         fail(`the solve paid ${solve.payout}, below the minimum ${minSolveBonus}`);
