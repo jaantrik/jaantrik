@@ -12,4 +12,6 @@ allowBuilds:
   lefthook: true
 
 catalog:
+  '@types/node': ^24.19.4
   turbo: 2.11.13
+  typescript: 7.0.2

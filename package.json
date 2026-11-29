@@ -13,6 +13,9 @@
     "typecheck": "turbo run typecheck"
   },
   "devDependencies": {
-    "turbo": "catalog:"
+    "@jaantrik/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "turbo": "catalog:",
+    "typescript": "catalog:"
   }
 }
