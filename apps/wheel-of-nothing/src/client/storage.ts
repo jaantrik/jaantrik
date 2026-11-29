@@ -1,6 +1,6 @@
 // localStorage under namespaced keys: every app on jaantrik.dev shares one origin.
 // Storage can be missing or throw (private mode, blocked site data, quota), so every
-// access is wrapped and the game keeps working without it.
+// access is wrapped, and what can't be saved is kept in memory until the page closes.
 
 const PREFIX = "jaantrik.wheel-of-nothing";
 
@@ -20,7 +20,12 @@ function store(): Storage | null {
   }
 }
 
+/** Changes storage refused, kept for this visit. null marks a removal. */
+const unsaved = new Map<string, string | null>();
+
 export function readItem(key: string): string | null {
+  const pending = unsaved.get(key);
+  if (pending !== undefined) return pending;
   try {
     return store()?.getItem(key) ?? null;
   } catch {
@@ -28,20 +33,27 @@ export function readItem(key: string): string | null {
   }
 }
 
-export function writeItem(key: string, value: string): void {
+function change(key: string, value: string | null): void {
   try {
-    store()?.setItem(key, value);
+    const storage = store();
+    if (storage) {
+      if (value === null) storage.removeItem(key);
+      else storage.setItem(key, value);
+      unsaved.delete(key);
+      return;
+    }
   } catch {
-    // Not saved: the game still works for this visit.
+    // Remembered below instead.
   }
+  unsaved.set(key, value);
+}
+
+export function writeItem(key: string, value: string): void {
+  change(key, value);
 }
 
 export function removeItem(key: string): void {
-  try {
-    store()?.removeItem(key);
-  } catch {
-    // Nothing to clean up.
-  }
+  change(key, null);
 }
 
 /** Parse JSON from storage, or null if missing or malformed. */
