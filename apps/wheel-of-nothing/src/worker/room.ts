@@ -146,6 +146,8 @@ export class Room extends DurableObject<Env> {
 
   // What the current event produced, sent by flush().
   private dirty = false;
+  /** Already written, but not yet sent to everyone. */
+  private unsent = false;
   private fx: Fx[] = [];
   private outbox: { ws: WebSocket; message: ServerMessage }[] = [];
   private wantsState = new Set<WebSocket>();
@@ -200,6 +202,13 @@ export class Room extends DurableObject<Env> {
     this.sqlRowsWritten += cursor.rowsWritten;
   }
 
+  /** Write ahead of flush(), which then only has to send the new state. */
+  private commit(): void {
+    this.persist();
+    this.dirty = false;
+    this.unsent = true;
+  }
+
   private expiresAt(meta: RoomMeta): number {
     return Math.min(meta.createdAt + MAX_AGE_MS, meta.lastActiveAt + IDLE_MS);
   }
@@ -245,6 +254,7 @@ export class Room extends DurableObject<Env> {
     this.meta = null;
     this.game = null;
     this.dirty = false;
+    this.unsent = false;
     this.fx = [];
     this.outbox = [];
     this.wantsState.clear();
@@ -499,7 +509,7 @@ export class Room extends DurableObject<Env> {
     this.dirty = true;
     // Store the team before this socket gets it: if the write fails, it can simply join again.
     try {
-      this.persist();
+      this.commit();
     } catch (cause) {
       this.game = before.game;
       this.meta = before.meta;
@@ -583,19 +593,19 @@ export class Room extends DurableObject<Env> {
       teamTokens: { ...meta.teamTokens, [teamId]: tokenHash },
     };
     try {
-      this.persist();
+      this.commit();
     } catch (cause) {
       this.meta = meta;
       throw cause;
     }
-    this.dirty = true;
     this.toHosts({ type: "reclaimCleared", requestId });
     const name = this.teamName(teamId);
     for (const other of this.openSockets(asker.ws)) {
       if (other.att.teamId === teamId) this.replace(other.ws, `Another phone took over ${name}.`);
     }
     attachments.set(asker.ws, { ...asker.att, teamId, reclaim: null });
-    this.queue(asker.ws, { type: "you", teamId, token });
+    // Sent now: the token is stored, and a later failed write must not lose it.
+    this.send(asker.ws, { type: "you", teamId, token });
     this.syncConnections(now);
   }
 
@@ -761,8 +771,9 @@ export class Room extends DurableObject<Env> {
    * alarm covers the next game timer and the room's expiry.
    */
   private async flush(now: number): Promise<void> {
-    const { dirty, fx, outbox, wantsState } = this;
+    const { dirty, unsent, fx, outbox, wantsState } = this;
     this.dirty = false;
+    this.unsent = false;
     this.fx = [];
     this.outbox = [];
     this.wantsState = new Set();
@@ -772,7 +783,7 @@ export class Room extends DurableObject<Env> {
     for (const { ws, message } of outbox) this.send(ws, message);
 
     const audience = this.openSockets().filter(({ att }) => att.role !== "pending");
-    const targets = dirty ? audience : audience.filter(({ ws }) => wantsState.has(ws));
+    const targets = dirty || unsent ? audience : audience.filter(({ ws }) => wantsState.has(ws));
     if (targets.length) {
       const state = JSON.stringify({ type: "state", state: toPublicState(this.game, now) });
       for (const { ws } of targets) this.send(ws, state);
