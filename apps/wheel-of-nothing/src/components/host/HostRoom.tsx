@@ -120,7 +120,7 @@ export function HostRoom({ code, onLeave }: HostRoomProps) {
     />
   );
   const footer = (
-    <footer className="tv-footer">
+    <footer className="tv-footer" data-card>
       <span className="tv-join">
         Join: <b>{link.replace(/^https?:\/\//, "").replace(/#.*$/, "")}</b> · code <b>{code}</b>
       </span>

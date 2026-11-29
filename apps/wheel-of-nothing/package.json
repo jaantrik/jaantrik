@@ -17,7 +17,9 @@
     "deploy:preview": "node scripts/prepare-deck.ts && node ../../scripts/deploy-preview.ts",
     "delete:preview": "node ../../scripts/delete-preview.ts",
     "dev:mock": "node scripts/dev-mock.ts",
-    "mock-server": "node --experimental-transform-types --disable-warning=ExperimentalWarning scripts/mock-room-server.ts"
+    "mock-server": "node --experimental-transform-types --disable-warning=ExperimentalWarning scripts/mock-room-server.ts",
+    "test:e2e": "playwright test",
+    "test:e2e:worker": "E2E_TARGET=worker playwright test"
   },
   "dependencies": {
     "@jaantrik/room-kit": "workspace:*",
@@ -32,6 +34,7 @@
     "@cloudflare/vitest-plugin": "1.10.0",
     "@cloudflare/workers-types": "catalog:",
     "@jaantrik/tsconfig": "workspace:*",
+    "@playwright/test": "1.65.1",
     "@types/canvas-confetti": "1.9.0",
     "@types/node": "catalog:",
     "@types/react": "19.3.3",

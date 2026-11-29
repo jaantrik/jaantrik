@@ -45,7 +45,9 @@ pnpm --filter @jaantrik/wheel-of-nothing build      # static pages into dist/
 pnpm --filter @jaantrik/wheel-of-nothing dev:worker # wrangler dev on :8787
 ```
 
-`.dev.vars` allows localhost origins and `ALLOW_SPEED=1` (faster timers for rehearsals; deployed Workers refuse any speed). Turnstile uses Cloudflare's always-pass test keys: send `{"turnstileToken": "XXXX.DUMMY.TOKEN.XXXX"}` to `POST /games/wheel-of-nothing/api/rooms`. `PUZZLES_FILE` points the bundle at another deck; `REQUIRE_PRIVATE_CONTENT=true` makes a missing, invalid or short (< 100) deck fail.
+`.dev.vars` allows localhost origins and `ALLOW_SPEED=1` (faster timers for rehearsals; deployed Workers refuse any speed). Turnstile uses Cloudflare's always-pass test keys: send `{"turnstileToken": "XXXX.DUMMY.TOKEN.XXXX"}` to `POST /games/wheel-of-nothing/api/rooms`. Browser tests: `pnpm --filter @jaantrik/wheel-of-nothing test:e2e` runs against `next dev` and a mock room server; `test:e2e:worker` runs against `wrangler dev` (needs `.dev.vars`). Both use the installed Chrome; set `PW_CHANNEL=chromium` to use Playwright's. To work on the screens without a Worker, run `dev:mock`.
+
+`PUZZLES_FILE` points the bundle at another deck; `REQUIRE_PRIVATE_CONTENT=true` makes a missing, invalid or short (< 100) deck fail.
 
 ## Adding an app
 
