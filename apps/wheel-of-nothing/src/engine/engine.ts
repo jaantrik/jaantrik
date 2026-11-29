@@ -18,7 +18,13 @@ import {
   WHEEL_SEGMENTS,
 } from "./constants.ts";
 import { normalize } from "./normalize.ts";
-import { applyHostSettings, DEFAULT_SETTINGS, type Settings, type TimerKey } from "./settings.ts";
+import {
+  applyHostSettings,
+  CLOCK_PRESETS,
+  DEFAULT_SETTINGS,
+  type Settings,
+  type TimerKey,
+} from "./settings.ts";
 import type { GameEvent, GameState, Reply, StepContext, StepResult, Team } from "./types.ts";
 
 const DECISION_PHASES = ["TURN_IDLE", "GUESS_CONSONANT", "BUY_VOWEL", "SOLVING"] as const;
@@ -29,7 +35,12 @@ export function createGame(
 ): GameState {
   return {
     v: 1,
-    settings: { ...DEFAULT_SETTINGS, ...options.settings },
+    // The chosen clock preset first, so explicit timer overrides (tests, rehearsals) still win.
+    settings: {
+      ...DEFAULT_SETTINGS,
+      ...CLOCK_PRESETS[options.settings?.clock ?? DEFAULT_SETTINGS.clock],
+      ...options.settings,
+    },
     speed: options.speed && options.speed > 1 ? options.speed : 1,
     phase: "LOBBY",
     round: 0,
