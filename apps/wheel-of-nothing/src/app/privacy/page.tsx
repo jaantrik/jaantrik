@@ -56,6 +56,14 @@ export default function Page() {
             Nicknames, guesses and tokens are <strong>not written to any log</strong>.
           </li>
           <li>
+            Your IP address is used to limit abuse, such as someone guessing room codes. It is not
+            saved with the room.
+          </li>
+          <li>
+            Starting a new game runs a human check by Cloudflare Turnstile, which sees the
+            host&apos;s browser details and IP address.
+          </li>
+          <li>
             A room and everything in it is deleted after <strong>2 hours without activity</strong>,
             and after <strong>12 hours at most</strong>, however long the party goes on.
           </li>
@@ -74,9 +82,11 @@ export default function Page() {
       <section className="pop-card content-section" aria-labelledby="browser-title">
         <h2 id="browser-title">What stays in your browser</h2>
         <p>
-          A few game preferences are kept in your browser&apos;s local storage, on your own device
-          only: whether sound is on or off, and which team your phone belongs to (so a reload puts
-          you straight back in the game). Clearing your browser&apos;s site data removes them.
+          A few things are kept in your browser&apos;s local storage, on your own device: whether
+          sound is on or off, which tagline was shown, and the key that lets a phone rejoin its team
+          or the host screen resume its room after a reload. If the host ticks &ldquo;Remember on
+          this device&rdquo;, the Wi-Fi name and password are kept there too, until they choose
+          &ldquo;Forget&rdquo;. Clearing your browser&apos;s site data removes all of it.
         </p>
       </section>
 
