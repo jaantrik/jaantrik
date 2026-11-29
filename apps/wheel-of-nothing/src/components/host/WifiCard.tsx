@@ -40,10 +40,9 @@ export function WifiCard({ onShownChange }: WifiCardProps) {
 
   const submit = (e: FormEvent) => {
     e.preventDefault(); // never submitted anywhere
-    const clean = { ...details, ssid: details.ssid.trim() };
-    if (!clean.ssid) return;
-    setDetails(clean);
-    saveWifi(remember ? clean : null);
+    // Spaces are part of a network name; only a blank one is refused.
+    if (!details.ssid.trim()) return;
+    saveWifi(remember ? details : null);
     setShowPassword(false);
     setMode("showing");
   };

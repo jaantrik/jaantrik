@@ -3,7 +3,7 @@
 // Lobby settings (owner decision D3). Editable in LOBBY and GAME_OVER only; the server
 // validates every change and echoes the result in public state, which this panel shows.
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { CLOCK_PRESETS, HOST_SETTING_LIMITS } from "../../engine/settings.ts";
 import type { ClientMessage } from "../../protocol/messages.ts";
 import type { ClockPreset, PublicState } from "../../protocol/types.ts";
@@ -109,13 +109,41 @@ interface SettingsPanelProps {
   onClose: () => void;
 }
 
+/** Wrap Tab and Shift+Tab around the dialog, so focus can't reach the page behind it. */
+function keepFocusInside(e: KeyboardEvent, dialog: HTMLElement): void {
+  const items = [...dialog.querySelectorAll<HTMLElement>("button, input, select")].filter(
+    (el) => !el.matches(":disabled"),
+  );
+  const first = items[0];
+  const last = items.at(-1);
+  if (!first || !last) return;
+  const at = document.activeElement;
+  const outside = !(at instanceof Node && dialog.contains(at));
+  if (e.shiftKey ? at !== first && !outside : at !== last && !outside) return;
+  e.preventDefault();
+  (e.shiftKey ? last : first).focus();
+}
+
 export function SettingsPanel({ settings, editable, onChange, onClose }: SettingsPanelProps) {
   const id = useId();
   const caps: readonly number[] = HOST_SETTING_LIMITS.maxConsonantsPerTurn;
 
+  const panel = useRef<HTMLElement>(null);
+  const done = useRef<HTMLButtonElement>(null);
+
+  // Focus starts on Done and goes back to whatever opened the panel.
+  useEffect(() => {
+    const opener = document.activeElement;
+    done.current?.focus();
+    return () => {
+      if (opener instanceof HTMLElement) opener.focus();
+    };
+  }, []);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
+      if (e.key === "Tab" && panel.current) keepFocusInside(e, panel.current);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -124,6 +152,7 @@ export function SettingsPanel({ settings, editable, onChange, onClose }: Setting
   return (
     <div className="settings-backdrop" onClick={onClose}>
       <section
+        ref={panel}
         className="settings-panel pop-card"
         role="dialog"
         aria-modal="true"
@@ -132,7 +161,7 @@ export function SettingsPanel({ settings, editable, onChange, onClose }: Setting
       >
         <div className="settings-head">
           <h2 id={`${id}-title`}>⚙️ Game settings</h2>
-          <button type="button" className="mini-btn" onClick={onClose} autoFocus>
+          <button ref={done} type="button" className="mini-btn" onClick={onClose}>
             Done
           </button>
         </div>
