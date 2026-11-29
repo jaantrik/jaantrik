@@ -72,3 +72,16 @@ Each pull request gets previews at `https://pr-<number>-<worker>.<subdomain>.wor
 ### Domain
 
 `apps/site` owns the `jaantrik.dev` custom domain. The previous `jaantrik-coming-soon` Worker remains as a fallback: reassign the domain to it in the Cloudflare dashboard if needed.
+
+## License
+
+Copyright © 2026 Soham Mondal.
+
+| Code            | License                                                                      |
+| --------------- | ---------------------------------------------------------------------------- |
+| `packages/*`    | [MIT](packages/tsconfig/LICENSE), as stated in each package's `LICENSE` file |
+| Everything else | [GNU AGPL v3.0 only](LICENSE)                                                |
+
+A new package under `packages/` needs its own MIT `LICENSE` file and `"license": "MIT"`; a new app needs `"license": "AGPL-3.0-only"`.
+
+Names and logos are not covered: see [TRADEMARKS.md](TRADEMARKS.md).
