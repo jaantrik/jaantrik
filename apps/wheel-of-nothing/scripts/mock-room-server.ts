@@ -59,6 +59,8 @@ interface Room {
   teamTokens: Map<string, string>;
   reclaims: Map<string, { teamId: string; peer: Peer }>;
   timer: NodeJS.Timeout | null;
+  /** Test hook: timers don't fire while frozen (holds a screen for layout checks). */
+  frozen: boolean;
 }
 
 const rooms = new Map<string, Room>();
@@ -103,7 +105,7 @@ function armTimer(room: Room): void {
   if (room.timer) clearTimeout(room.timer);
   room.timer = null;
   const d = room.game.deadline;
-  if (!d) return;
+  if (!d || room.frozen) return;
   room.timer = setTimeout(() => apply(room, { type: "alarm" }), Math.max(0, d.at - Date.now()));
 }
 
@@ -361,10 +363,26 @@ const server = createServer((req, res) => {
         teamTokens: new Map(),
         reclaims: new Map(),
         timer: null,
+        frozen: false,
       };
       rooms.set(code, room);
       console.log(`[mock] room ${code} created`);
       json(res, 201, { code, hostToken: room.hostToken });
+      return;
+    }
+    if (req.method === "GET" && req.url === "/__mock/health") {
+      json(res, 200, { ok: true });
+      return;
+    }
+    // Test helpers: hold or release a room's timers (e.g. keep the round-over screen up).
+    const hold = /^\/__mock\/rooms\/([A-Z0-9]+)\/(freeze|unfreeze)$/.exec(req.url ?? "");
+    if (req.method === "POST" && hold?.[1]) {
+      const room = rooms.get(hold[1]);
+      if (room) {
+        room.frozen = hold[2] === "freeze";
+        armTimer(room);
+      }
+      json(res, room ? 200 : 404, { ok: !!room });
       return;
     }
     // Dev helper: end a room as if it expired (exercises the "game has ended" screen).

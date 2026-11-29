@@ -50,7 +50,7 @@ interface GameOverProps {
 export function GameOver({ state, send, onOpenSettings, footer }: GameOverProps) {
   return (
     <main className="tv-root tv-over">
-      <header className="over-head">
+      <header className="over-head" data-card>
         <h1 className="over-title">🏆 Final Results</h1>
         <p className="over-tagline">{MOMENT_LINES.podium}</p>
         <button
@@ -64,7 +64,7 @@ export function GameOver({ state, send, onOpenSettings, footer }: GameOverProps)
         </button>
       </header>
       <Podium standings={state.standings ?? []} />
-      <div className="over-actions">
+      <div className="over-actions" data-card>
         <button
           type="button"
           className="pop-btn pop-mint"

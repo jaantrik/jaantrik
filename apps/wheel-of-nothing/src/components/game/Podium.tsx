@@ -18,7 +18,7 @@ export function Podium({ standings }: { standings: Standing[] }) {
   const visual = [top[1], top[0], top[2]].filter((s): s is Standing => s !== undefined);
 
   return (
-    <div className="podium-wrap">
+    <div className="podium-wrap" data-card>
       <ol className="podium" aria-label="Podium">
         {visual.map((s) => {
           const tier = TIERS[s.place] ?? { cls: "", label: `#${s.place}`, medal: "" };

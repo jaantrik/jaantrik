@@ -34,7 +34,7 @@ export function Lobby({
 
   return (
     <main className="tv-root tv-lobby">
-      <header className="lobby-head">
+      <header className="lobby-head" data-card>
         <Logo tagline={tagline} size="md" />
         <button
           type="button"
@@ -46,7 +46,7 @@ export function Lobby({
           ⚙️
         </button>
       </header>
-      <p className={`lobby-banner tone-text-${banner.tone}`} aria-live="polite">
+      <p className={`lobby-banner tone-text-${banner.tone}`} aria-live="polite" data-card>
         {banner.text}
       </p>
 
@@ -126,7 +126,7 @@ export function Lobby({
         )}
       </section>
 
-      <div className="lobby-start">
+      <div className="lobby-start" data-card>
         <button
           type="button"
           className="pop-btn pop-mint start-btn"
