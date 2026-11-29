@@ -5,10 +5,13 @@ export interface Size {
   h: number;
 }
 
-/** Largest tile (px) whose word-wrapped layout fits `box`. */
+/**
+ * Largest tile (px) whose word-wrapped layout fits `box`. A very long phrase gets tiles as
+ * small as it takes: small letters are better than clipped ones.
+ */
 export function fitTile(lengths: readonly number[], box: Size, maxSize: number): number {
-  const minSize = maxSize * 0.3;
-  for (let s = maxSize; s > minSize; s -= maxSize * 0.02) {
+  const step = maxSize * 0.02;
+  for (let s = maxSize; s > step; s -= step) {
     const wordW = (len: number) => len * s + (len - 1) * s * 0.1;
     const gap = s * 0.75;
     let rows = 1;
@@ -30,7 +33,5 @@ export function fitTile(lengths: readonly number[], box: Size, maxSize: number):
     const height = rows * s * 1.2 + (rows - 1) * s * 0.22;
     if (fits && height <= box.h) return s;
   }
-  // A very long word shrinks further rather than being clipped.
-  const longest = Math.max(1, ...lengths);
-  return Math.min(minSize, box.w / (longest * 1.1 - 0.1));
+  return step;
 }
