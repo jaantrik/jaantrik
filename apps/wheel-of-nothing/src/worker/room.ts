@@ -308,6 +308,8 @@ export class Room extends DurableObject<Env> {
     }
     this.lastSeen.set(ws, now);
     this.sweep(now);
+    // The sweep may have just closed this socket (a hello that came too late).
+    if (ws.readyState !== WebSocket.OPEN) return this.flush(now);
 
     if (att.role === "pending") {
       if (msg.type !== "hello") {
@@ -488,10 +490,24 @@ export class Room extends DurableObject<Env> {
     // Hash first: nothing below awaits, so the state can't change underneath.
     const token = generateToken();
     const tokenHash = await hashToken(token);
+    const { game, meta } = this;
+    if (!game || !meta) return;
+    const before = { game, meta: { ...meta, teamTokens: { ...meta.teamTokens } } };
     const reply = this.apply({ type: "addTeam", name: teamName }, now, { from: ws });
     if (reply?.type !== "teamAdded" || !this.meta) return;
     this.meta.teamTokens[reply.teamId] = tokenHash;
     this.dirty = true;
+    // Store the team before this socket gets it: if the write fails, it can simply join again.
+    try {
+      this.persist();
+    } catch (cause) {
+      this.game = before.game;
+      this.meta = before.meta;
+      this.dirty = false;
+      this.fx = [];
+      throw cause;
+    }
+    if (att.reclaim) this.toHosts({ type: "reclaimCleared", requestId: att.reclaim.requestId });
     const current = attachments.get(ws);
     if (current) attachments.set(ws, { ...current, teamId: reply.teamId, reclaim: null });
     this.queue(ws, { type: "you", teamId: reply.teamId, token });
@@ -550,9 +566,9 @@ export class Room extends DurableObject<Env> {
       return;
     }
     const { teamId } = asker.att.reclaim;
-    this.toHosts({ type: "reclaimCleared", requestId });
     const exists = this.game?.teams.some((t) => t.id === teamId) ?? false;
     if (!token || !tokenHash || !exists) {
+      this.toHosts({ type: "reclaimCleared", requestId });
       attachments.set(asker.ws, { ...asker.att, reclaim: null });
       const text = exists ? "The host said no." : "That team is gone.";
       this.queue(asker.ws, { type: "toast", text });
@@ -573,6 +589,7 @@ export class Room extends DurableObject<Env> {
       throw cause;
     }
     this.dirty = true;
+    this.toHosts({ type: "reclaimCleared", requestId });
     const name = this.teamName(teamId);
     for (const other of this.openSockets(asker.ws)) {
       if (other.att.teamId === teamId) this.replace(other.ws, `Another phone took over ${name}.`);

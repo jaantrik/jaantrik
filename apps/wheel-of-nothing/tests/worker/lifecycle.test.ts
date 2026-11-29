@@ -1,7 +1,7 @@
 import { evictDurableObject, runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
 import { describe, expect, it, vi } from "vitest";
 import { CLOSE, STALE_SOCKET_MS } from "../../src/protocol/messages.ts";
-import { IDLE_MS, MAX_AGE_MS } from "../../src/worker/room.ts";
+import { HELLO_TIMEOUT_MS, IDLE_MS, MAX_AGE_MS } from "../../src/worker/room.ts";
 import { answer } from "./bot.ts";
 import { Client, createRoom, openSocket, roomStub } from "./helpers.ts";
 
@@ -209,6 +209,37 @@ describe("reclaiming a team", () => {
   });
 });
 
+describe("late and withdrawn requests", () => {
+  it("ignores a host hello that arrives after the hello timeout", async () => {
+    const { code, hostToken } = await createRoom();
+    const host = await Client.host(code, hostToken);
+    const late = await Client.open(code);
+    await runInDurableObject(roomStub(code), (_room, state) => {
+      for (const ws of state.getWebSockets()) {
+        const att: unknown = ws.deserializeAttachment();
+        if (typeof att === "object" && att !== null && "role" in att && att.role === "pending") {
+          ws.serializeAttachment({ ...att, connectedAt: Date.now() - HELLO_TIMEOUT_MS - 1000 });
+        }
+      }
+    });
+    late.send({ type: "hello", v: 1, role: "host", token: hostToken });
+    expect(await late.waitForClose()).toMatchObject({ code: CLOSE.unauthorized });
+    expect(host.closed).toBeNull();
+  });
+
+  it("tells the host when joining withdraws a reclaim request", async () => {
+    const { code, hostToken } = await createRoom();
+    const host = await Client.host(code, hostToken);
+    const owner = await Client.player(code);
+    const { teamId } = await owner.join("Owls");
+    const asker = await Client.player(code);
+    asker.send({ type: "reclaim", teamId });
+    const { requestId } = await host.next("reclaimRequest");
+    await asker.join("Bats");
+    await host.next("reclaimCleared", (m) => m.requestId === requestId);
+  });
+});
+
 describe("half-open sockets", () => {
   it("are closed and their team marked offline when the heartbeat stops", async () => {
     const { code, hostToken } = await createRoom();
@@ -219,10 +250,7 @@ describe("half-open sockets", () => {
     await pinging.join("Bats");
     pinging.send("ping");
     await host.waitForState((s) => s.teams.length === 2);
-    await new Promise<void>((resolve) => {
-      const check = () => (pinging.frames.includes("pong") ? resolve() : setTimeout(check, 10));
-      check();
-    });
+    await pinging.waitForPong();
     const stub = roomStub(code);
     // Pretend every socket connected long ago, then drop in-memory "last message" times.
     await runInDurableObject(stub, (_room, state) => {
