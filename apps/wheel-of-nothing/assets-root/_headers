@@ -2,7 +2,12 @@
 https://:project.:subdomain.workers.dev/*
   X-Robots-Tag: noindex
 
+# Next's static export inlines its hydration data as <script> blocks and sets style attributes,
+# so scripts and styles need 'unsafe-inline' (checked against the built HTML). Beyond our own
+# origin, only Turnstile (challenges.cloudflare.com) and Cloudflare Web Analytics may load.
+# 'self' in connect-src also covers the game's same-origin WebSocket.
 /*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
 
