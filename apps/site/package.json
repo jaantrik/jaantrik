@@ -8,7 +8,7 @@
     "typecheck": "tsc -p tsconfig.json",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "deploy:preview": "wrangler preview --name \"$PREVIEW_NAME\"",
+    "deploy:preview": "node ../../scripts/deploy-preview.ts",
     "delete:preview": "node ../../scripts/delete-preview.ts"
   },
   "devDependencies": {

@@ -19,3 +19,6 @@ test-results/
 *.local.*
 
 .DS_Store
+
+# Written by scripts/deploy-preview.ts
+.preview-links/
