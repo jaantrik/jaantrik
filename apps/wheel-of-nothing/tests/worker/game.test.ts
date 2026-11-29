@@ -1,8 +1,10 @@
+import { SocketRateLimiter } from "@jaantrik/room-kit";
 import { runInDurableObject } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
+import type { ServerMessage } from "../../src/protocol/messages.ts";
 import type { PublicState } from "../../src/protocol/types.ts";
 import { act } from "./bot.ts";
-import { Client, createRoom, roomStub } from "./helpers.ts";
+import { Client, createRoom, roomStub, sleep } from "./helpers.ts";
 
 const TEAMS = ["Owls", "Bats", "Foxes", "Otters", "Hares"];
 /** Plan 7.3: rows written for a 5-round, 5-team game, alarms included. */
@@ -33,9 +35,16 @@ async function playGame(): Promise<PlayedGame> {
   }
   host.send({ type: "start" });
 
+  // At 50x speed bots can outrun the room's per-socket message limit, so they stay under it.
+  const pace = new SocketRateLimiter<Client>({ capacity: 10, perSecond: 4 });
   const deadline = Date.now() + 90_000;
   while (host.state?.phase !== "GAME_OVER") {
     if (Date.now() > deadline) throw new Error(`game stalled in ${host.state?.phase}`);
+    const waiting = byTeam.get(host.state?.currentTeamId ?? "");
+    if (waiting && !pace.take(waiting, Date.now())) {
+      await sleep(50);
+      continue;
+    }
     const s: PublicState | null = host.state;
     const phone = s?.currentTeamId ? byTeam.get(s.currentTeamId) : undefined;
     const mark = host.mark();
@@ -66,6 +75,25 @@ function expectNoLeak(frame: string, answers: Answers, { round, ended, hintBough
     expect(frame, `round ${n} phrase leaked`).not.toContain(secret.phrase);
     if (n === round && hintBought) continue;
     expect(frame, `round ${n} hint leaked`).not.toContain(secret.hint);
+  }
+}
+
+function isStateMessage(value: unknown): value is Extract<ServerMessage, { type: "state" }> {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "type" in value &&
+    value.type === "state" &&
+    "state" in value
+  );
+}
+
+/** Until a round ends, the board shows only letters that have been guessed. */
+function expectMasked({ board, guessed }: Pick<PublicState, "board" | "guessed">) {
+  for (const tile of board?.words.flat() ?? []) {
+    if (tile !== null && /[A-Z]/.test(tile)) {
+      expect(guessed, "unguessed letter shown").toContain(tile);
+    }
   }
 }
 
@@ -129,6 +157,7 @@ function checkSecrets({ host, phones, hostToken, tokens }: PlayedGame): void {
         }
       }
       expectNoLeak(frame, answers, { round, ended, hintBought });
+      if (isStateMessage(data) && !ended) expectMasked(data.state);
     }
   }
 }
@@ -142,6 +171,12 @@ describe("the secrecy check", () => {
 
   it("allows the answer of a round that has ended", () => {
     expect(() => expectNoLeak("FIRST PHRASE, first hint", answers, betweenRounds)).not.toThrow();
+  });
+
+  it("rejects an unguessed letter on the board", () => {
+    const board = { category: "Phrase", words: [["A", null]], hint: null, hintRevealed: false };
+    expect(() => expectMasked({ board, guessed: ["A"] })).not.toThrow();
+    expect(() => expectMasked({ board, guessed: [] })).toThrow("unguessed letter shown");
   });
 
   it("rejects a later round's answer or hint sent between rounds", () => {
