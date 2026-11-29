@@ -204,6 +204,19 @@ describe("catch-up start", () => {
     expect(d.cur.id).toBe(c);
   });
 
+  it("doesn't call it a catch-up start when the lowest team is only offline", () => {
+    const d = new Driver();
+    const [a, b, c] = d.join("A", "B", "C");
+    d.send({ type: "start" });
+    solveAs(d, b); // B on 500, A and C on 0
+    d.team(c).total = 500; // only A trails, and A is long gone
+    d.send({ type: "disconnected", teamId: a });
+    d.now += 60_000;
+    d.send({ type: "nextRound" });
+    expect(d.cur.id).not.toBe(a);
+    expect(d.pub.flash?.text).toMatch(/you go first/);
+  });
+
   it("round 1 skips a long-offline first seat (B10)", () => {
     const d = new Driver();
     const [a, b] = d.join("A", "B");
