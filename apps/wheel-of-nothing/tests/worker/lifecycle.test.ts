@@ -2,7 +2,7 @@ import { evictDurableObject, runDurableObjectAlarm, runInDurableObject } from "c
 import { describe, expect, it, vi } from "vitest";
 import { CLOSE, STALE_SOCKET_MS } from "../../src/protocol/messages.ts";
 import { HELLO_TIMEOUT_MS, IDLE_MS, MAX_AGE_MS } from "../../src/worker/room.ts";
-import { answer } from "./bot.ts";
+import { answer } from "../../scripts/rehearsal/bot.ts";
 import { Client, createRoom, openSocket, roomStub } from "./helpers.ts";
 
 /** A started two-team game with the clock off. */
