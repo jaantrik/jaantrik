@@ -28,19 +28,49 @@ export const CLOSE = {
   rateLimited: 4003,
   /** Malformed or oversized frame. */
   badMessage: 4004,
+  /** No heartbeat for STALE_SOCKET_MS: the connection is presumed dead. Reconnect. */
+  stale: 4005,
 } as const;
+
+// ───────────────────────── heartbeat ─────────────────────────
+//
+// Send the text frame "ping" every PING_INTERVAL_MS; the room answers "pong" without waking up.
+// A socket with no ping or message for STALE_SOCKET_MS is closed and its team marked offline, so
+// half-open connections (a phone that went to sleep) don't keep a team "online".
+
+export const HEARTBEAT_PING = "ping";
+export const HEARTBEAT_PONG = "pong";
+export const PING_INTERVAL_MS = 10_000;
+export const STALE_SOCKET_MS = 35_000;
 
 // ───────────────────────── HTTP ─────────────────────────
 //
 // POST {base}/api/rooms            body CreateRoomRequest → 201 CreateRoomResponse
-//                                  403 (origin / Turnstile), 429 (rate limit)
+//                                  400 (bad body), 403 (origin / Turnstile / speed), 429 (rate limit)
 // GET  {base}/api/rooms/{code}/ws  WebSocket upgrade; 404 if the room doesn't exist.
 //                                  The first client message must be `hello`. Tokens never go in URLs.
+//
+// Errors from both come back as JSON ApiError with a matching status.
+
+export const API_PATH = "/api";
+
+/** Largest timer speed-up a test or rehearsal room may ask for. */
+export const MAX_SPEED = 1000;
 
 export const CreateRoomRequest = v.strictObject({
   turnstileToken: v.pipe(v.string(), v.maxLength(2048)),
+  /**
+   * Test and rehearsal only: divides every game timer. Refused (403) unless the Worker runs with
+   * ALLOW_SPEED=1, which only local `.dev.vars` and the test config set.
+   */
+  speed: v.optional(v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(MAX_SPEED))),
 });
 export type CreateRoomRequest = v.InferOutput<typeof CreateRoomRequest>;
+
+export interface ApiError {
+  error: "badRequest" | "forbidden" | "notFound" | "rateLimited" | "unavailable";
+  message: string;
+}
 
 export interface CreateRoomResponse {
   code: string;
