@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Primary -->
+  <title>Jaantrik — Developer tools for React Native</title>
+  <meta name="description" content="Jaantrik /dʒantrɪk/ — Bengali for mechanical craft. Open-source developer tools for React Native. Built in public." />
+  <meta name="author" content="Jaantrik" />
+  <meta name="keywords" content="react native, developer tools, open source, SDK, expo, mobile, jaantrik, nudge, survey" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://jaantrik.dev" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Jaantrik" />
+  <meta property="og:title" content="Jaantrik — Developer tools for React Native" />
+  <meta property="og:description" content="Bengali for mechanical craft. Open-source developer tools for React Native. Built in public." />
+  <meta property="og:url" content="https://jaantrik.dev" />
+  <meta property="og:image" content="https://jaantrik.dev/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Jaantrik — Developer tools for React Native" />
+  <meta property="og:locale" content="en_US" />
+
+  <!-- Twitter / X -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@jaantrik" />
+  <meta name="twitter:creator" content="@jaantrik" />
+  <meta name="twitter:title" content="Jaantrik — Developer tools for React Native" />
+  <meta name="twitter:description" content="Bengali for mechanical craft. Open-source developer tools for React Native. Built in public." />
+  <meta name="twitter:image" content="https://jaantrik.dev/og.png" />
+  <meta name="twitter:image:alt" content="Jaantrik — Developer tools for React Native" />
+
+  <!-- Theme colour — updated by JS on toggle -->
+  <meta name="theme-color" content="#FFFEF0" id="meta-theme-color" />
+  <meta name="color-scheme" content="light dark" />
+
+  <!-- Favicons — swap with real ones when SVG is ready -->
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/png" href="/favicon-32.png" sizes="32x32" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+  <link rel="manifest" href="/site.webmanifest" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* ── Light tokens ── */
+    :root,
+    [data-theme="light"] {
+      --bg:           #FFFEF0;
+      --bg-dot:       #1A1A2E18;
+      --ink:          #1A1A2E;
+      --ink-muted:    #1A1A2E72;
+      --indigo:       #6C63FF;
+      --indigo-dim:   #F0EEFF;
+      --border-color: #1A1A2E;
+      --border:       2px solid #1A1A2E;
+      --shadow:       5px 5px 0px #6C63FF;
+      --toggle-bg:    #F0EEFF;
+      --toggle-icon:  "☀";
+      --meta-theme:   #FFFEF0;
+    }
+
+    /* ── Dark tokens ── */
+    [data-theme="dark"] {
+      --bg:           #0E0E1A;
+      --bg-dot:       #6C63FF22;
+      --ink:          #F0EEFF;
+      --ink-muted:    #F0EEFF55;
+      --indigo:       #8B84FF;
+      --indigo-dim:   #1C1A33;
+      --border-color: #F0EEFF;
+      --border:       2px solid #F0EEFF;
+      --shadow:       5px 5px 0px #8B84FF;
+      --toggle-bg:    #1C1A33;
+      --meta-theme:   #0E0E1A;
+    }
+
+    html {
+      /* Prevent flash — set by inline script before paint */
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Space Mono', monospace;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    /* Dot grid */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(circle, var(--bg-dot) 1px, transparent 1px);
+      background-size: 24px 24px;
+      pointer-events: none;
+      z-index: 0;
+      transition: background-image 0.2s ease;
+    }
+
+    /* ── Dark mode toggle ── */
+    .theme-toggle {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 10;
+      background: var(--indigo);
+      border: var(--border);
+      box-shadow: 3px 3px 0px var(--indigo);
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: background 0.2s, box-shadow 0.2s, border 0.2s;
+      /* no border-radius — neobrutalism */
+    }
+
+    .theme-toggle:hover {
+      background: var(--toggle-bg);
+    }
+
+    .theme-toggle:hover .icon-sun {
+      filter: var(--bg);
+    }
+
+    .theme-toggle:hover .icon-moon {
+      stroke: var(--ink);
+    }
+
+    .theme-toggle:focus-visible {
+      outline: 3px solid var(--indigo);
+      outline-offset: 2px;
+    }
+
+    /* Show correct icon per theme */
+    [data-theme="light"] .icon-moon { display: block; }
+    [data-theme="light"] .icon-sun  { display: none;  }
+    [data-theme="dark"]  .icon-sun  { display: block; }
+    [data-theme="dark"]  .icon-moon { display: none;  }
+
+    /* ── Card ── */
+    .card {
+      position: relative;
+      z-index: 1;
+      background: var(--bg);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      padding: 48px 52px;
+      max-width: 560px;
+      width: 100%;
+      transition: background 0.2s, border 0.2s, box-shadow 0.2s;
+    }
+
+    /* Corner accent */
+    .card::after {
+      content: '//';
+      position: absolute;
+      top: 12px;
+      right: 16px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--indigo);
+      opacity: 0.5;
+      letter-spacing: 0.05em;
+    }
+
+    /* ── Logo ── */
+    .logo {
+      width: 52px;
+      height: 52px;
+      margin-bottom: 32px;
+      display: block;
+      animation: spin 12s linear infinite;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    /* SVG paths use CSS vars via fill attr overrides */
+    .logo .gear-fill   { fill: var(--ink); }
+    .logo .gear-center { fill: var(--bg); stroke: var(--ink); stroke-width: 2; }
+    .logo .gear-indigo { fill: var(--indigo); }
+    .logo .gear-dot    { fill: var(--indigo); stroke: var(--ink); stroke-width: 1.5; }
+
+    /* ── Typography ── */
+    .name {
+      font-size: 2.6rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+
+    .pronunciation {
+      font-size: 0.78rem;
+      font-weight: 400;
+      font-style: italic;
+      color: var(--indigo);
+      margin-bottom: 28px;
+      letter-spacing: 0.01em;
+    }
+
+    .pronunciation .bengali {
+      font-style: normal;
+      color: var(--ink-muted);
+      margin-left: 6px;
+    }
+
+    .divider {
+      width: 40px;
+      height: 2px;
+      background: var(--indigo);
+      margin-bottom: 24px;
+    }
+
+    .tagline {
+      font-size: 1rem;
+      font-weight: 400;
+      line-height: 1.65;
+      color: var(--ink);
+      margin-bottom: 36px;
+    }
+
+    .tagline strong {
+      color: var(--indigo);
+      font-weight: 700;
+    }
+
+    /* ── Status ── */
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink);
+      margin-bottom: 28px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      flex-shrink: 0;
+      background: var(--indigo);
+      border: 1.5px solid var(--border-color);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.3; }
+    }
+
+    /* ── Terminal ── */
+    .terminal {
+      background: var(--indigo-dim);
+      border: var(--border);
+      padding: 12px 16px;
+      font-size: 0.82rem;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 32px;
+      transition: background 0.2s, border 0.2s;
+    }
+
+    .terminal .prompt {
+      color: var(--indigo);
+      font-weight: 700;
+      user-select: none;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 9px;
+      height: 1.1em;
+      background: var(--indigo);
+      vertical-align: middle;
+      margin-left: 2px;
+      animation: blink 1s step-end infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0; }
+    }
+
+    /* ── Links ── */
+    .links {
+      display: flex;
+      gap: 0;
+      flex-wrap: wrap;
+    }
+
+    .links a {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink);
+      text-decoration: none;
+      border: var(--border);
+      padding: 8px 14px;
+      margin-right: -2px;
+      margin-bottom: -2px;
+      transition: background 0.1s, color 0.1s, border 0.2s;
+      position: relative;
+    }
+
+    .links a:hover {
+      background: var(--indigo);
+      color: var(--bg);
+      z-index: 1;
+    }
+
+    .links a:focus-visible {
+      outline: 3px solid var(--indigo);
+      outline-offset: 2px;
+      z-index: 1;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 480px) {
+      .card  { padding: 32px 28px; }
+      .name  { font-size: 2rem; }
+    }
+
+    /* ── Reduced motion ── */
+    @media (prefers-reduced-motion: reduce) {
+      .status-dot, .cursor { animation: none; }
+      html, body, .card, .terminal, body::before { transition: none; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!--
+    Inline script runs before paint — reads localStorage and system
+    preference to set [data-theme] on <html> with zero flash.
+  -->
+  <script>
+    (function () {
+      var saved = localStorage.getItem('jaantrik-theme');
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var theme = saved || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+
+  <!-- Dark mode toggle -->
+  <button
+    class="theme-toggle"
+    id="theme-toggle"
+    aria-label="Toggle dark mode"
+    title="Toggle dark mode"
+  >
+    <!-- Sun icon (shown in dark mode) -->
+    <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none"
+         stroke="currentColor" stroke-width="2.5" stroke-linecap="square"
+         aria-hidden="true">
+      <circle cx="12" cy="12" r="4"/>
+      <line x1="12" y1="2"  x2="12" y2="5"/>
+      <line x1="12" y1="19" x2="12" y2="22"/>
+      <line x1="2"  y1="12" x2="5"  y2="12"/>
+      <line x1="19" y1="12" x2="22" y2="12"/>
+      <line x1="4.22"  y1="4.22"  x2="6.34"  y2="6.34"/>
+      <line x1="17.66" y1="17.66" x2="19.78" y2="19.78"/>
+      <line x1="4.22"  y1="19.78" x2="6.34"  y2="17.66"/>
+      <line x1="17.66" y1="6.34"  x2="19.78" y2="4.22"/>
+    </svg>
+    <!-- Moon icon (shown in light mode) -->
+    <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none"
+         stroke="currentColor" stroke-width="2.5" stroke-linecap="square"
+         aria-hidden="true">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+    </svg>
+  </button>
+
+  <!-- Main card -->
+  <div class="card" role="main">
+
+    <!-- Inline SVG logo — paths reference CSS vars via classes -->
+    <svg class="logo" viewBox="0 0 52 52" fill="none"
+     xmlns="http://www.w3.org/2000/svg"
+     role="img" aria-label="Jaantrik gear logo">
+      <!-- Gear teeth -->
+      <path class="gear-fill" d="M26 6l3 6h-6l3-6z"/>
+      <path class="gear-fill" d="M26 46l3-6h-6l3 6z"/>
+      <path class="gear-fill" d="M6 26l6 3v-6l-6 3z"/>
+      <path class="gear-fill" d="M46 26l-6 3v-6l6 3z"/>
+      <path class="gear-fill" d="M10.1 10.1l5.5 4-4 5.5-5.5-4 4-5.5z"/>
+      <path class="gear-fill" d="M41.9 41.9l-5.5-4 4-5.5 5.5 4-4 5.5z"/>
+      <path class="gear-fill" d="M10.1 41.9l4-5.5 5.5 4-4 5.5-5.5-4z"/>
+      <path class="gear-fill" d="M41.9 10.1l-4 5.5-5.5-4 4-5.5 5.5 4z"/>
+      <!-- Gear ring -->
+      <circle class="gear-center" cx="26" cy="26" r="13"/>
+      <!-- Centre dot -->
+      <circle class="gear-dot" cx="26" cy="26" r="3"/>
+    </svg>
+
+    <h1 class="name">jaantrik</h1>
+
+    <p class="pronunciation">
+      /dʒantrɪk/ &mdash; Bengali for "mechanical craft."
+      <span class="bengali">যান্ত্রিক</span>
+    </p>
+
+    <div class="divider" role="separator"></div>
+
+    <p class="tagline">
+      Developer tools for <strong>React Native</strong>.<br />
+      Open source. Built in public.
+    </p>
+
+    <div class="status" role="status" aria-live="polite">
+      <span class="status-dot" aria-hidden="true"></span>
+      Building in progress
+    </div>
+
+    <div class="terminal" aria-label="npm install command">
+      <span class="prompt" aria-hidden="true">$</span>
+      <span>npm install @jaantrik/nudge</span>
+      <span class="cursor" aria-hidden="true"></span>
+    </div>
+
+    <nav class="links" aria-label="Jaantrik links">
+      <a href="https://github.com/jaantrik"
+         target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="https://x.com/jaantrik"
+         target="_blank" rel="noopener noreferrer">X</a>
+      <a href="https://bsky.app/profile/jaantrik.dev"
+         target="_blank" rel="noopener noreferrer">Bluesky</a>
+      <a href="mailto:hello@jaantrik.dev">hello@</a>
+    </nav>
+
+  </div>
+
+  <script>
+    var btn = document.getElementById('theme-toggle');
+    var metaTheme = document.getElementById('meta-theme-color');
+
+    var themeColors = { light: '#FFFEF0', dark: '#0E0E1A' };
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      metaTheme.setAttribute('content', themeColors[theme]);
+      localStorage.setItem('jaantrik-theme', theme);
+      btn.setAttribute('aria-label',
+        theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
+      );
+    }
+
+    btn.addEventListener('click', function () {
+      var current = document.documentElement.getAttribute('data-theme');
+      applyTheme(current === 'dark' ? 'light' : 'dark');
+    });
+
+    /* Sync with OS-level preference changes (e.g. user switches system theme) */
+    window.matchMedia('(prefers-color-scheme: dark)')
+      .addEventListener('change', function (e) {
+        /* Only follow OS if user hasn't made an explicit choice */
+        if (!localStorage.getItem('jaantrik-theme')) {
+          applyTheme(e.matches ? 'dark' : 'light');
+        }
+      });
+
+    /* Set initial aria-label correctly */
+    (function () {
+      var t = document.documentElement.getAttribute('data-theme');
+      btn.setAttribute('aria-label',
+        t === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
+      );
+      metaTheme.setAttribute('content', themeColors[t]);
+    })();
+  </script>
+
+</body>
+</html>
