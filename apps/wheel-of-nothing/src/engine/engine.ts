@@ -466,7 +466,8 @@ class Game {
     const totals = pool.map((i) => teamById(s, ids[i])?.total ?? 0);
     const low = Math.min(...totals);
     const index = pool[totals.indexOf(low)] ?? 0;
-    const trailing = ids.some((id) => teamById(s, id)?.total !== low);
+    // Only call it a catch-up start if the eligible teams' scores actually differ.
+    const trailing = pool.some((i) => teamById(s, ids[i])?.total !== low);
     return { index, trailing };
   }
 
