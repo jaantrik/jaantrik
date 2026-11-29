@@ -1,0 +1,386 @@
+/* Wheel of Nothing phone controller: 320–480 px wide, also usable in landscape. */
+
+.play-root {
+  min-height: 100dvh;
+  position: relative;
+}
+.play-pad {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 16px 16px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.play-pad .logo {
+  margin-top: 4px;
+}
+.play-pad h1,
+.play-pad h2 {
+  margin: 0;
+}
+.conn-pill {
+  position: fixed;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  font-weight: 900;
+  background: var(--yellow);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: var(--shadow-sm);
+  padding: 6px 14px;
+  white-space: nowrap;
+}
+
+/* Code entry and join */
+.code-form,
+.join-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+  font-weight: 700;
+}
+.code-form h1,
+.join-form h1 {
+  font-size: 1.45rem;
+}
+.code-input,
+.name-input,
+.solve-input {
+  width: 100%;
+  font: inherit;
+  font-weight: 900;
+  font-size: 1.35rem;
+  padding: 12px 14px;
+  border: var(--outline);
+  border-radius: 14px;
+  box-shadow: var(--shadow-sm);
+  background: var(--white);
+  color: var(--ink);
+  min-width: 0;
+}
+.code-input {
+  text-transform: uppercase;
+  letter-spacing: 0.25em;
+  text-align: center;
+  font-size: 1.8rem;
+}
+.code-input:focus,
+.name-input:focus,
+.solve-input:focus {
+  outline: none;
+  box-shadow:
+    0 0 0 4px var(--yellow),
+    var(--shadow-sm);
+}
+.code-help {
+  margin: 0;
+  font-size: 0.9rem;
+  opacity: 0.8;
+}
+.room-line {
+  margin: 0;
+  text-align: center;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+}
+
+.existing-teams h2 {
+  font-size: 1.1rem;
+}
+.existing-help {
+  margin: 4px 0 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.existing-teams ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.claim-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: var(--team);
+  font-weight: 900;
+  font-size: 1.15rem;
+  padding: 12px 14px;
+  box-shadow: var(--shadow-sm);
+}
+.claim-name {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.claim-offline {
+  font-size: 0.85rem;
+}
+.claim-confirm {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.claim-q {
+  font-size: 0.85rem;
+}
+.claim-wait {
+  font-size: 0.9rem;
+}
+
+/* Header card */
+.me-card {
+  background: var(--team);
+  padding: 12px 16px;
+}
+.me-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.me-name {
+  font-weight: 900;
+  font-size: 1.45rem;
+  overflow-wrap: anywhere;
+}
+.me-scores {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+.me-scores .score-label {
+  font-size: 0.75rem;
+}
+.me-scores .score-val {
+  font-size: 1.9rem;
+}
+.me-round {
+  margin-top: 6px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  border-top: 2px dashed rgba(24, 24, 27, 0.4);
+  padding-top: 6px;
+}
+
+.info-card {
+  padding: 16px;
+  font-weight: 700;
+  font-size: 1.05rem;
+  background: var(--white);
+}
+.info-card p {
+  margin: 0.35em 0 0;
+  line-height: 1.35;
+}
+.info-card.centered {
+  text-align: center;
+}
+.info-card.is-win {
+  background: #bbf7d0;
+}
+.info-card .small,
+.phone-howto .small {
+  font-size: 0.88rem;
+}
+.big-emoji {
+  font-size: 2.6rem;
+  line-height: 1.1;
+}
+.phrase {
+  font-weight: 900;
+  font-size: 1.2rem;
+  letter-spacing: 0.04em;
+}
+.phone-howto {
+  font-size: 0.98rem;
+}
+.phone-howto h2 {
+  font-size: 1.1rem;
+}
+
+.status-card {
+  border: var(--outline);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  font-weight: 900;
+  font-size: 1.1rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.status-card.is-mine {
+  box-shadow: var(--shadow);
+}
+.your-turn {
+  font-size: 1.55rem;
+  animation: pulse 0.8s infinite alternate;
+}
+.now-playing {
+  font-size: 0.9rem;
+}
+.next-chip {
+  text-align: center;
+  font-weight: 900;
+  font-size: 1.05rem;
+  background: var(--yellow);
+  border: var(--outline);
+  border-radius: 999px;
+  box-shadow: var(--shadow-sm);
+  padding: 8px 12px;
+  animation: pulse 0.8s infinite alternate;
+}
+
+/* Turn panel */
+.action-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.act-btn {
+  font: inherit;
+  font-weight: 900;
+  font-size: 1.1rem;
+  color: var(--ink);
+  min-height: 96px;
+  border: var(--outline);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px 8px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  transition: transform 0.06s;
+}
+.act-btn small {
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.act-btn.pop-blue {
+  color: var(--white);
+}
+.act-btn:active:not(:disabled) {
+  transform: translate(4px, 4px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+.act-btn:disabled {
+  opacity: 0.5;
+  box-shadow: var(--shadow-sm);
+  filter: grayscale(0.6);
+  cursor: not-allowed;
+}
+.code-form .act-btn,
+.join-form .act-btn,
+.solve-form .act-btn {
+  min-height: 60px;
+}
+.act-wide {
+  grid-column: 1 / -1;
+  min-height: 64px;
+}
+.pop-white {
+  background: var(--white);
+}
+.spins-left {
+  grid-column: 1 / -1;
+  text-align: center;
+  font-weight: 900;
+  border: var(--outline);
+  border-radius: 999px;
+  background: var(--white);
+  padding: 6px 12px;
+  box-shadow: var(--shadow-sm);
+}
+.spins-left.is-out {
+  background: var(--yellow);
+}
+.spin-wait {
+  font-size: 1.25rem;
+  animation: pulse 0.7s infinite alternate;
+}
+
+.pick-title {
+  display: block;
+  font-weight: 900;
+  font-size: 1.15rem;
+  text-align: center;
+  margin: 0 0 10px;
+}
+.letter-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+.letter-btn {
+  aspect-ratio: 1;
+  font: inherit;
+  font-weight: 900;
+  font-size: clamp(1.3rem, 6vw, 1.7rem);
+  background: var(--white);
+  color: var(--ink);
+  border: var(--outline);
+  border-radius: 14px;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+}
+.letter-btn:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: none;
+  background: var(--yellow);
+}
+.letter-btn:disabled {
+  background: #e4e4e7;
+  color: #71717a;
+  box-shadow: none;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+.solve-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.solve-input {
+  text-transform: uppercase;
+}
+
+.mini-board {
+  padding: 10px 8px;
+  background: var(--white);
+  overflow: hidden;
+}
+.mini-hint {
+  margin: 8px 4px 0;
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-align: center;
+}
+
+/* Landscape phones: two columns so the panel and the board both fit. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .play-pad {
+    max-width: 900px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .play-pad > .logo,
+  .play-pad > .room-line {
+    grid-column: 1 / -1;
+  }
+  .act-btn {
+    min-height: 72px;
+  }
+}

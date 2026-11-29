@@ -226,7 +226,8 @@
   min-height: 0;
 }
 .board-box.is-compact {
-  height: 170px;
+  height: auto;
+  min-height: 40px;
 }
 .board {
   display: flex;
