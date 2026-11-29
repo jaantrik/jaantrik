@@ -2,6 +2,8 @@
 
 Monorepo for [jaantrik.dev](https://jaantrik.dev): web apps and games now, native apps later.
 
+Want to help? Read the [contributing guide](CONTRIBUTING.md).
+
 ## Layout
 
 | Path                | What it is                                                  |
