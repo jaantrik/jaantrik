@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# Advisory AI review: it never blocks or approves a merge.
+language: en-US
+
+reviews:
+  profile: chill
+  request_changes_workflow: false
+  poem: false
+  # Keep the summary in CodeRabbit's comment, leaving the pull request description to its author.
+  high_level_summary: false
+  high_level_summary_in_walkthrough: true
+  auto_review:
+    enabled: true
+    drafts: false
+    ignore_usernames:
+      - "dependabot[bot]"
+  path_instructions:
+    - path: "**/*.{ts,tsx}"
+      instructions: >-
+        Strict TypeScript. Focus on correctness, security and missing tests. Oxlint and Oxfmt
+        already cover lint and formatting.
+    - path: ".github/**"
+      instructions: >-
+        This repository is public. Flag workflow changes that could expose secrets or caches to pull
+        request code, or widen token permissions.
+    - path: "apps/**"
+      instructions: >-
+        Apps share one origin under jaantrik.dev paths: check storage key namespacing, base paths
+        and canonical URLs. Multiplayer servers must be authoritative and validate every client
+        message. Puzzles used on the live site must never be committed.
