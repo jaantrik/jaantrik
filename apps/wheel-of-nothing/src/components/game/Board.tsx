@@ -46,6 +46,8 @@ export function boardText(words: readonly (readonly (string | null)[])[]): strin
   return `Puzzle board, ${words.length} word${words.length === 1 ? "" : "s"}, ${hidden} hidden letter${hidden === 1 ? "" : "s"}: ${text}`;
 }
 
+const COMPACT_HEIGHT = 170;
+
 interface BoardProps {
   words: (string | null)[][];
   lastLetter: string | null;
@@ -76,11 +78,13 @@ export function Board({ words, lastLetter, compact = false }: BoardProps) {
 
   // A tile is never wider than ~1/9 of the box (long phrases shrink), nor taller than it fits.
   const maxSize = compact ? 34 : Math.max(12, Math.min(box.w * 0.104, box.h / 1.3, 110));
+  // Phones fit into a fixed-height box and then shrink to the tiles they need.
+  const fitBox = compact ? { w: box.w, h: COMPACT_HEIGHT } : box;
   const size =
     box.w > 0
       ? fitTile(
           words.map((w) => w.length),
-          box,
+          fitBox,
           maxSize,
         )
       : 0;
