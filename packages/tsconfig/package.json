@@ -9,6 +9,7 @@
   "exports": {
     "./base.json": "./base.json",
     "./node.json": "./node.json",
-    "./nextjs.json": "./nextjs.json"
+    "./nextjs.json": "./nextjs.json",
+    "./worker.json": "./worker.json"
   }
 }
