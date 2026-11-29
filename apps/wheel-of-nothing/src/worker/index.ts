@@ -44,11 +44,33 @@ function clientIp(request: Request): string {
   return request.headers.get("CF-Connecting-IP") ?? "unknown";
 }
 
+/**
+ * The body as text, or null if it is larger than `maxBytes`. Content-Length can be missing, so
+ * the bytes are counted as they arrive and the rest of an oversized body is never read.
+ */
+async function readText(request: Request, maxBytes: number): Promise<string | null> {
+  if (!request.body) return "";
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder();
+  let text = "";
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return text + decoder.decode();
+    size += value.byteLength;
+    if (size > maxBytes) {
+      await reader.cancel();
+      return null;
+    }
+    text += decoder.decode(value, { stream: true });
+  }
+}
+
 async function readBody(request: Request): Promise<unknown> {
   const declared = Number(request.headers.get("Content-Length") ?? "0");
   if (declared > MAX_BODY) return undefined;
-  const text = await request.text();
-  if (text.length > MAX_BODY) return undefined;
+  const text = await readText(request, MAX_BODY);
+  if (text === null) return undefined;
   try {
     const body: unknown = JSON.parse(text);
     return body;
