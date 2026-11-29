@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createRoomUrl, turnstileSiteKey } from "../../client/config.ts";
 import { saveHostToken } from "../../client/storage.ts";
 import { ROOM_CODE_PATTERN, type CreateRoomRequest } from "../../protocol/messages.ts";
@@ -39,6 +39,15 @@ export function CreateRoom({
   const [error, setError] = useState<string | null>(null);
   const [resetKey, setResetKey] = useState(0);
 
+  // The host may leave this screen while the request is still on its way.
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
   const create = async () => {
     if (!token || busy) return;
     setBusy(true);
@@ -51,6 +60,7 @@ export function CreateRoom({
         body: JSON.stringify(body),
       });
       const data: unknown = res.ok ? await res.json() : null;
+      if (!mounted.current) return;
       if (res.status !== 201 || !isCreated(data)) {
         setError(errorText(res.status));
         return;
