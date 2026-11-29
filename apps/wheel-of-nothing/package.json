@@ -12,7 +12,7 @@
     "dev:worker": "wrangler dev",
     "build": "next build && node scripts/nest-export.ts",
     "test": "vitest run",
-    "typecheck": "tsc -p tsconfig.json && tsc -p src/worker/tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json && tsc -p src/worker/tsconfig.json && tsc -p tests/worker/tsconfig.json",
     "sounds": "node scripts/make-sounds.ts",
     "deploy:preview": "node scripts/prepare-deck.ts && node ../../scripts/deploy-preview.ts",
     "delete:preview": "node ../../scripts/delete-preview.ts"
