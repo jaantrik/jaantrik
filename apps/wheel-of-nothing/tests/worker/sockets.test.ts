@@ -182,7 +182,11 @@ describe("teams", () => {
     const { teamId } = await owner.join("Owls");
     const asker = await Client.player(code);
     asker.send({ type: "reclaim", teamId });
-    await asker.next("toast");
+    // Messages are handled in order, so a reply to a second one means the reclaim is in. The
+    // request itself gets no toast: the phone would take it as the host's answer.
+    asker.send({ type: "spin" });
+    const reply = await asker.next("toast");
+    expect(reply.text).toBe("Join a team first.");
     const host = await Client.host(code, hostToken);
     const request = await host.next("reclaimRequest");
     asker.close();
