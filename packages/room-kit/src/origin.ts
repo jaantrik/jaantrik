@@ -9,8 +9,16 @@
 export function parseOriginList(list: string | undefined): string[] {
   return (list ?? "")
     .split(/[\s,]+/)
-    .map((entry) => entry.trim().replace(/\/+$/, "").toLowerCase())
+    .map((entry) => stripTrailingSlashes(entry).toLowerCase())
     .filter(Boolean);
+}
+
+// A loop, because a regex like /\/+$/ takes quadratic time on a long run of slashes that
+// doesn't end the string.
+function stripTrailingSlashes(text: string): string {
+  let end = text.length;
+  while (text[end - 1] === "/") end--;
+  return text.slice(0, end);
 }
 
 function escapeRegExp(text: string): string {

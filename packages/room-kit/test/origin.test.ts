@@ -15,6 +15,13 @@ describe("origin allowlist", () => {
     expect(parseOriginList(undefined)).toEqual([]);
   });
 
+  it("drops every trailing slash and keeps the others", () => {
+    expect(parseOriginList("https://jaantrik.dev///")).toEqual(["https://jaantrik.dev"]);
+    expect(parseOriginList("///")).toEqual([]);
+    const slashes = "/".repeat(100_000);
+    expect(parseOriginList(`${slashes}a`)).toEqual([`${slashes}a`]);
+  });
+
   it("accepts exact matches, ignoring case", () => {
     expect(isAllowedOrigin("https://jaantrik.dev", list)).toBe(true);
     expect(isAllowedOrigin("https://JAANTRIK.dev", list)).toBe(true);
