@@ -526,10 +526,14 @@ class Game {
     s.decisionAt = null;
     s.locked = false;
     s.flash = null;
+    const winner = s.isTieBreaker ? s.roundResult?.teamId : undefined;
+    const rank = (id: string) => (id === winner ? 0 : 1);
     s.standings = s.gameTeamIds
       .map((id) => teamById(s, id))
       .filter((t) => t !== undefined)
-      .toSorted((a, b) => b.total - a.total) // stable: ties keep seat order (B8, unchanged)
+      // Sudden death: first to solve wins, even if the payout left totals level (bonus 0).
+      // Other ties keep seat order (B8, unchanged).
+      .toSorted((a, b) => b.total - a.total || rank(a.id) - rank(b.id))
       .map((t, i) => ({ id: t.id, name: t.name, color: t.color, total: t.total, place: i + 1 }));
     s.phase = "GAME_OVER";
     this.fx.push({ type: "gameOver", winnerId: s.standings[0]?.id ?? null });
