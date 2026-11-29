@@ -240,6 +240,35 @@ describe("late and withdrawn requests", () => {
   });
 });
 
+describe("joining", () => {
+  it("delivers the team token when only one write succeeds", async () => {
+    const { code, hostToken } = await createRoom();
+    const host = await Client.host(code, hostToken);
+    const phone = await Client.player(code);
+    const stub = roomStub(code);
+    await runInDurableObject(stub, async (room, state) => {
+      const sql = state.storage.sql;
+      sql.exec("CREATE TABLE writes (n INTEGER)");
+      sql.exec(
+        "CREATE TRIGGER once BEFORE UPDATE ON room WHEN EXISTS (SELECT 1 FROM writes) " +
+          "BEGIN SELECT RAISE(ABORT, 'disk full'); END",
+      );
+      sql.exec(
+        "CREATE TRIGGER counted AFTER UPDATE ON room BEGIN INSERT INTO writes VALUES (1); END",
+      );
+      const player = state.getWebSockets().find((ws) => {
+        const att: unknown = ws.deserializeAttachment();
+        return typeof att === "object" && att !== null && "role" in att && att.role === "player";
+      });
+      if (!player) throw new Error("no player socket");
+      await room.webSocketMessage(player, JSON.stringify({ type: "join", teamName: "Owls" }));
+    });
+    const you = await phone.next("you", (m) => m.teamId !== null);
+    expect(you.token).toBeDefined();
+    await host.waitForState((s) => s.teams.length === 1);
+  });
+});
+
 describe("half-open sockets", () => {
   it("are closed and their team marked offline when the heartbeat stops", async () => {
     const { code, hostToken } = await createRoom();
