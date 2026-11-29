@@ -108,6 +108,20 @@ describe("solving, rounds, tie-breaker and play again", () => {
     expect(seen.has(d.state.puzzle?.index)).toBe(false);
   });
 
+  it("the sudden-death solver wins even when a 0 bonus leaves totals level", () => {
+    const d = new Driver({ settings: { totalRounds: 1, minSolveBonus: 0 } });
+    const [a, b] = d.join("A", "B");
+    d.send({ type: "start" });
+    d.team(a).total = 1000;
+    d.team(b).total = 1000;
+    d.state.phase = "ROUND_OVER";
+    d.send({ type: "nextRound" });
+    expect(d.state.isTieBreaker).toBe(true);
+    solveAs(d, b); // pays 0: totals stay level
+    d.send({ type: "nextRound" });
+    expect(d.state.standings?.map((s) => s.id)).toEqual([b, a]);
+  });
+
   it("round-over auto-advances after the countdown", () => {
     const d = new Driver({ settings: { roundOverAutoAdvanceMs: 1000 } });
     const [a] = d.join("A");
