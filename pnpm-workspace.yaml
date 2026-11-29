@@ -22,3 +22,4 @@ catalog:
   oxlint-tsgolint: 7.0.2009
   turbo: 2.11.13
   typescript: 7.0.2
+  vitest: 5.1.2
