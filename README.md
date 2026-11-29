@@ -42,7 +42,7 @@ Create `apps/<name>`, named `@jaantrik/<name>`. Turborepo and CI pick it up thro
 | `dev`, `build`      | Local development and production build       |
 | `test`, `typecheck` | Run in CI and before every deploy            |
 | `deploy`            | Production deploy, usually `wrangler deploy` |
-| `deploy:preview`    | `wrangler preview --name "$PREVIEW_NAME"`    |
+| `deploy:preview`    | `node ../../scripts/deploy-preview.ts`       |
 | `delete:preview`    | `node ../../scripts/delete-preview.ts`       |
 
 Each app is its own Cloudflare Worker, served under a path:
@@ -65,7 +65,7 @@ If a production deploy fails, run `deploy.yml` manually: the next push only cons
 
 Repository secrets: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 
-Each pull request gets previews at `https://pr-<number>-<worker>.<subdomain>.workers.dev`, updated on every push and deleted when it is merged or closed.
+Each pull request gets previews at `https://pr-<number>-<worker>.<subdomain>.workers.dev`, updated on every push and deleted when it is merged or closed. A comment on the pull request lists the links.
 
 ### Domain
 
