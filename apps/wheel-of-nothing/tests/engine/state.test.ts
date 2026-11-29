@@ -97,6 +97,10 @@ describe("lobby settings", () => {
   });
 });
 
+function longEntry(n: number) {
+  return { category: "Word", phrase: "A".repeat(n), hint: "long" };
+}
+
 describe("sample deck", () => {
   it("is valid", () => {
     expect(sampleDeck().length).toBeGreaterThanOrEqual(20);
@@ -117,6 +121,14 @@ describe("sample deck", () => {
       "entry 4: category is missing",
     ]);
     expect(r.errors.join(" ")).not.toMatch(/GOOD|bad one|lower case/);
+  });
+
+  it("rejects phrases longer than an answer can be", () => {
+    expect(validateDeck([longEntry(80)]).ok).toBe(true);
+    expect(validateDeck([longEntry(81)])).toEqual({
+      ok: false,
+      errors: ["entry 1: phrase is longer than 80 characters"],
+    });
   });
 
   it("can require a minimum size for the real deck", () => {
