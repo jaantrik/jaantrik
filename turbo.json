@@ -17,7 +17,7 @@
       "persistent": true
     },
     "//#typecheck:root": {
-      "inputs": ["*.config.ts", "tsconfig.json", "packages/tsconfig/*.json"]
+      "inputs": ["*.config.ts", "tsconfig.json", "packages/tsconfig/*.json", "scripts/**/*.ts"]
     },
     "deploy": {
       "dependsOn": ["build", "test", "typecheck"],
@@ -26,6 +26,10 @@
     },
     "deploy:preview": {
       "dependsOn": ["build", "test", "typecheck"],
+      "cache": false,
+      "passThroughEnv": ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID", "PREVIEW_NAME"]
+    },
+    "delete:preview": {
       "cache": false,
       "passThroughEnv": ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID", "PREVIEW_NAME"]
     }
