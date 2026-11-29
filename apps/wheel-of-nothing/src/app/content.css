@@ -1,0 +1,194 @@
+/* Long-form content pages: how to play, privacy. Builds on .page and the theme in globals.css. */
+
+.content {
+  overflow-wrap: break-word;
+  font-size: 1.05rem;
+}
+
+.content-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  margin-bottom: 28px;
+}
+.content-top .logo {
+  text-align: left;
+}
+.content-top a {
+  text-decoration: none;
+}
+
+.content-back {
+  font-size: 1rem;
+  padding: 0.5em 1.1em;
+  box-shadow: var(--shadow-sm);
+}
+
+.content h1 {
+  margin: 0 0 0.3em;
+  font-size: clamp(2rem, 6vw, 3.25rem);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.content-lede {
+  margin: 0;
+  font-size: clamp(1.1rem, 2.5vw, 1.3rem);
+  color: var(--muted);
+}
+
+.content-meta {
+  margin: 0.75em 0 0;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.content-toc {
+  margin: 28px 0 8px;
+  padding: 16px 20px;
+}
+.content-toc h2 {
+  margin: 0 0 0.5em;
+  font-size: 1.1rem;
+}
+.content-toc ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
+  gap: 4px 20px;
+  margin: 0;
+  padding-left: 1.4em;
+}
+.content-toc a {
+  font-weight: 700;
+}
+
+.content-section {
+  margin-top: 24px;
+  padding: 4px 20px 16px;
+  scroll-margin-top: 16px;
+}
+.content-section h2 {
+  margin: 0.8em 0 0.4em;
+  font-size: clamp(1.4rem, 3.5vw, 1.8rem);
+  font-weight: 900;
+  line-height: 1.2;
+}
+.content-section h3 {
+  margin: 1.2em 0 0.3em;
+  font-size: 1.15rem;
+  font-weight: 900;
+}
+.content-section ul,
+.content-section ol {
+  padding-left: 1.3em;
+}
+.content-section li + li {
+  margin-top: 0.35em;
+}
+
+.content-section h2 {
+  text-decoration: underline 6px var(--accent, var(--coral));
+  text-underline-offset: 2px;
+  text-decoration-skip-ink: none;
+}
+.content-section:nth-of-type(5n + 2) {
+  --accent: var(--blue);
+}
+.content-section:nth-of-type(5n + 3) {
+  --accent: var(--mint);
+}
+.content-section:nth-of-type(5n + 4) {
+  --accent: var(--yellow);
+}
+.content-section:nth-of-type(5n) {
+  --accent: var(--lavender);
+}
+
+.content-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+.content-chips li,
+.content-section .content-chips li + li {
+  margin: 0;
+  padding: 0.3em 0.8em;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  font-weight: 900;
+  font-size: 0.95rem;
+  background: var(--paper);
+}
+.content-chips .chip-bad {
+  background: var(--ink);
+  color: var(--white);
+}
+.content-chips .chip-warn {
+  background: var(--orange);
+}
+.content-chips .chip-go {
+  background: var(--mint);
+}
+
+.content-note {
+  margin: 12px 0;
+  padding: 10px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: var(--yellow);
+  font-weight: 700;
+}
+
+.content-table-wrap {
+  overflow-x: auto;
+  margin: 12px 0;
+}
+.content-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.98rem;
+}
+.content-table th,
+.content-table td {
+  padding: 8px 10px;
+  border-bottom: 2px solid rgba(24, 24, 27, 0.15);
+  text-align: left;
+  vertical-align: top;
+}
+.content-table thead th {
+  border-bottom: 3px solid var(--ink);
+}
+
+.content-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 36px;
+}
+.content-footer .pop-btn {
+  font-size: 1.05rem;
+}
+
+kbd {
+  padding: 0.05em 0.4em;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  font: inherit;
+  font-weight: 900;
+  background: var(--paper);
+}
+
+@media (max-width: 480px) {
+  .content-section {
+    padding: 2px 14px 12px;
+  }
+  .content-toc {
+    padding: 14px 16px;
+  }
+}
