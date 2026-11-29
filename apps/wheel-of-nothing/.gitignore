@@ -1,1 +1,3 @@
 next-env.d.ts
+# Written by scripts/prepare-deck.ts; may hold the private deck.
+.generated/
