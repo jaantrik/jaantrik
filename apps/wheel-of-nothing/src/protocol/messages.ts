@@ -119,8 +119,13 @@ export const ClientMessage = v.variant("type", [
 ]);
 export type ClientMessage = v.InferOutput<typeof ClientMessage>;
 
+const encoder = new TextEncoder();
+
 export function parseClientMessage(raw: string): ClientMessage | null {
+  // A string is never longer than its UTF-8 bytes, so checking the length first
+  // avoids encoding a huge frame.
   if (raw.length > MAX_CLIENT_FRAME) return null;
+  if (encoder.encode(raw).byteLength > MAX_CLIENT_FRAME) return null;
   let data: unknown;
   try {
     data = JSON.parse(raw);

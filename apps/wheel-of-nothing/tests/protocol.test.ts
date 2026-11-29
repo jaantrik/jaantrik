@@ -3,6 +3,12 @@ import { MAX_CLIENT_FRAME, parseClientMessage } from "../src/protocol/messages.t
 
 const ok = (msg: unknown) => parseClientMessage(JSON.stringify(msg));
 
+/** A valid message with one two-byte character, padded with spaces to `bytes` of UTF-8. */
+const frameOfBytes = (bytes: number) => {
+  const msg = '{"type":"join","teamName":"é"}';
+  return msg + " ".repeat(bytes - new TextEncoder().encode(msg).byteLength);
+};
+
 describe("client message validation", () => {
   it("accepts well-formed messages", () => {
     expect(ok({ type: "hello", v: 1, role: "player" })).toEqual({
@@ -28,5 +34,12 @@ describe("client message validation", () => {
     expect(
       parseClientMessage(JSON.stringify({ type: "join", teamName: "x".repeat(MAX_CLIENT_FRAME) })),
     ).toBeNull();
+  });
+
+  it("limits frames by UTF-8 bytes, not string length", () => {
+    expect(parseClientMessage(frameOfBytes(MAX_CLIENT_FRAME))).not.toBeNull();
+    const oversized = frameOfBytes(MAX_CLIENT_FRAME + 1);
+    expect(oversized.length).toBe(MAX_CLIENT_FRAME);
+    expect(parseClientMessage(oversized)).toBeNull();
   });
 });
