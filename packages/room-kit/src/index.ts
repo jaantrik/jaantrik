@@ -7,6 +7,7 @@ export {
   RoomCodeExhaustedError,
   type RoomCodeFormat,
 } from "./codes.ts";
+export { isAllowedOrigin, parseOriginList } from "./origin.ts";
 export {
   generateId,
   generateToken,
