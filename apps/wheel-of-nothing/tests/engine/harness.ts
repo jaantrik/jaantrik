@@ -74,12 +74,17 @@ export class Driver {
     return ids as { -readonly [K in keyof N]: string };
   }
 
-  /** Force the next spin's slice. */
+  /** Spin for the current team and force the slice. Throws if the engine rejects the spin. */
   forceSpin(seg: Segment): this {
     const index = WHEEL_SEGMENTS.indexOf(seg);
     if (index < 0) throw new Error(`no slice ${seg}`);
     this.queued.push((index + 0.5) / WHEEL_SEGMENTS.length, 0.5, 0);
-    return this.send({ type: "spin", teamId: this.cur.id });
+    this.send({ type: "spin", teamId: this.cur.id });
+    if (this.state.phase !== "WHEEL_SPINNING") {
+      this.queued = []; // don't let the unused values steer a later spin
+      throw new Error(`spin to ${seg} was rejected in ${this.state.phase}`);
+    }
+    return this;
   }
 
   /** Spin, land on `seg` and let the wheel stop. */
