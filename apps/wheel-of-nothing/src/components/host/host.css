@@ -1,0 +1,853 @@
+/* Wheel of Nothing host screen. Sized from the space actually available (plan 8.6):
+   --u is 1% of the width, or of a 16:9 box fitted to the height, whichever is smaller,
+   so short 16:10 laptops with browser chrome shrink instead of overlapping. */
+
+.tv-root {
+  --u: min(1vw, 1.78dvh);
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+/* ── Create room ── */
+.create-room {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  padding: 24px 16px;
+}
+.create-card {
+  width: min(520px, 100%);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+.create-card h1 {
+  margin: 0;
+}
+.create-card p {
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.turnstile {
+  min-height: 65px;
+}
+.create-foot {
+  font-size: 0.95rem;
+}
+
+/* ── Sound prompt and host controls ── */
+.sound-prompt {
+  position: fixed;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
+  background: var(--yellow);
+  border: var(--outline);
+  border-radius: 999px;
+  box-shadow: var(--shadow-sm);
+  padding: 0.35rem 1.1rem;
+  font-weight: 900;
+  font-size: clamp(0.85rem, 1.4vw, 1.2rem);
+  white-space: nowrap;
+  max-width: calc(100vw - 32px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  animation: pulse 0.9s infinite alternate;
+}
+.host-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.5rem;
+  opacity: 0.6;
+  transition: opacity 0.2s;
+}
+.host-controls:hover,
+.host-controls:focus-within {
+  opacity: 1;
+}
+.host-btn,
+.host-chip {
+  font: inherit;
+  font-weight: 900;
+  font-size: clamp(0.78rem, 1vw, 0.95rem);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--white);
+  box-shadow: var(--shadow-sm);
+  padding: 0.3rem 0.85rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.host-btn.on {
+  background: var(--mint);
+}
+.host-warn {
+  background: var(--coral);
+}
+.host-confirm {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 900;
+  font-size: clamp(0.78rem, 1vw, 0.95rem);
+}
+.lobby-controls {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  z-index: 50;
+}
+
+.gear-btn {
+  position: absolute;
+  top: 0;
+  right: 0;
+  font-size: clamp(1.4rem, 2.4vw, 2rem);
+  line-height: 1;
+  width: 2.2em;
+  height: 2.2em;
+  border: var(--outline);
+  border-radius: 50%;
+  background: var(--white);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+}
+
+/* ── Lobby (may scroll on small screens) ── */
+.tv-lobby {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.6dvh, 22px);
+  padding: clamp(10px, 1.6dvh, 22px) clamp(16px, 2vw, 40px) 76px;
+}
+.lobby-head {
+  position: relative;
+  padding: 0 3.5rem;
+}
+.lobby-head .logo-title {
+  font-size: clamp(2rem, min(5vw, 7dvh), 4.6rem);
+}
+.lobby-head .logo-tagline {
+  font-size: clamp(0.95rem, min(1.8vw, 2.6dvh), 1.4rem);
+}
+.lobby-banner {
+  margin: 0;
+  text-align: center;
+  font-weight: 900;
+  font-size: clamp(1rem, min(1.8vw, 2.8dvh), 1.6rem);
+}
+
+.qr-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: clamp(16px, 3vw, 56px);
+}
+/* Without Wi-Fi the join card stands alone, with the "+ Add Wi-Fi QR" link under it. */
+.qr-row:not(.has-wifi) {
+  flex-direction: column;
+  gap: 10px;
+}
+.qr-card {
+  position: relative;
+  padding: clamp(10px, 1.6dvh, 20px) clamp(14px, 2vw, 32px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: min(300px, 100%);
+  max-width: 100%;
+}
+.join-card {
+  background: #fecaca;
+}
+.wifi-card {
+  background: #bfdbfe;
+  max-width: min(420px, 100%);
+}
+.qr-card h2 {
+  margin: 0 0 clamp(6px, 1dvh, 12px);
+  font-weight: 900;
+  font-size: clamp(1.2rem, min(2vw, 3.2dvh), 2rem);
+  text-align: center;
+}
+.qr-optional {
+  font-size: 0.6em;
+  opacity: 0.75;
+}
+.qr-step {
+  position: absolute;
+  top: -16px;
+  left: -16px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--yellow);
+  border: var(--outline);
+  box-shadow: var(--shadow-sm);
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+  font-size: 1.4rem;
+}
+.qr-box {
+  background: var(--white);
+  border: var(--outline);
+  border-radius: 14px;
+  padding: 10px;
+  line-height: 0;
+}
+.qr-box svg {
+  width: clamp(120px, 24dvh, 240px);
+  height: clamp(120px, 24dvh, 240px);
+}
+.room-code {
+  margin-top: clamp(6px, 1dvh, 12px);
+  font-weight: 900;
+  font-size: clamp(1.8rem, min(3.6vw, 5.4dvh), 3.2rem);
+  letter-spacing: 0.18em;
+  padding-left: 0.18em;
+  background: var(--white);
+  border: var(--outline);
+  border-radius: 12px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.qr-url {
+  margin-top: 6px;
+  font-weight: 900;
+  font-size: clamp(0.85rem, min(1.3vw, 2dvh), 1.2rem);
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.qr-meta {
+  margin-top: 8px;
+  font-size: clamp(0.95rem, 1.4vw, 1.2rem);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.wifi-pass-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.wifi-tagline {
+  margin: 8px 0 0;
+  font-weight: 900;
+  font-style: italic;
+  font-size: 0.95rem;
+  opacity: 0.8;
+}
+.wifi-add {
+  font: inherit;
+  font-weight: 900;
+  font-size: 1rem;
+  border: 2px dashed var(--ink);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.6);
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  order: 2;
+}
+.wifi-add-note {
+  opacity: 0.65;
+}
+.wifi-form {
+  display: grid;
+  gap: 6px;
+  width: min(320px, 100%);
+  font-weight: 700;
+}
+.wifi-form input:not([type="checkbox"]),
+.wifi-form select {
+  font: inherit;
+  padding: 6px 10px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: var(--white);
+  min-width: 0;
+}
+.wifi-password {
+  display: flex;
+  gap: 6px;
+}
+.wifi-password input {
+  flex: 1;
+}
+.wifi-remember {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 4px;
+}
+.wifi-privacy {
+  margin: 0;
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+.wifi-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+/* How-to strip */
+.howto {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(8px, 1vw, 18px);
+}
+.howto-step {
+  display: flex;
+  gap: 0.6em;
+  align-items: flex-start;
+  padding: clamp(6px, 1dvh, 14px) clamp(8px, 1vw, 16px);
+  background: var(--white);
+}
+.howto-icon {
+  font-size: clamp(1.4rem, 2vw, 2.2rem);
+  line-height: 1;
+}
+.howto-title {
+  font-weight: 900;
+  font-size: clamp(0.95rem, 1.25vw, 1.25rem);
+}
+.howto-body {
+  font-size: clamp(0.82rem, 1vw, 1rem);
+  font-weight: 600;
+  line-height: 1.25;
+}
+.howto-rules {
+  grid-column: 1 / -1;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.3em 1.2em;
+  font-weight: 900;
+  font-size: clamp(0.85rem, 1.05vw, 1.1rem);
+}
+
+/* Team tiles */
+.lobby-teams-wrap {
+  min-height: 3rem;
+}
+.lobby-empty {
+  margin: 0;
+  text-align: center;
+  font-weight: 900;
+  opacity: 0.6;
+}
+.lobby-teams {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(10px, 1.2vw, 20px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lobby-team {
+  position: relative;
+  min-width: clamp(140px, 14vw, 260px);
+  max-width: 100%;
+  padding: 0.5rem 2.2rem 0.5rem 1rem;
+  background: var(--team);
+  animation: pop-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.lobby-team-name {
+  font-weight: 900;
+  font-size: clamp(1.05rem, 1.5vw, 1.5rem);
+  overflow-wrap: anywhere;
+}
+.lobby-team-status {
+  font-weight: 700;
+  font-size: clamp(0.9rem, 1.1vw, 1.1rem);
+}
+.lobby-team-remove {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--white);
+  font: inherit;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.55;
+}
+.lobby-team-remove:hover,
+.lobby-team-remove:focus-visible {
+  opacity: 1;
+}
+.lobby-team-confirm {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
+}
+.lobby-start {
+  text-align: center;
+}
+.start-btn {
+  font-size: clamp(1.2rem, 1.8vw, 1.8rem);
+}
+
+/* Settings panel */
+.settings-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(24, 24, 27, 0.35);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  overflow-y: auto;
+}
+.settings-panel {
+  width: min(560px, 100%);
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.settings-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.settings-head h2 {
+  margin: 0;
+}
+.settings-locked {
+  margin: 0;
+  font-weight: 900;
+}
+.setting-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-weight: 900;
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+.setting-row legend {
+  padding: 0;
+  margin-bottom: 6px;
+}
+.setting-row select,
+.setting-row input[type="number"] {
+  font: inherit;
+  padding: 4px 8px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: var(--white);
+}
+.setting-row input[type="number"] {
+  width: 5.5em;
+  text-align: center;
+}
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.segmented label {
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 4px 12px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  background: var(--white);
+}
+.segmented label.is-on {
+  background: var(--mint);
+}
+.segmented input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.segmented label:has(input:focus-visible) {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+.switch {
+  width: 22px;
+  height: 22px;
+}
+
+/* Reclaim prompts */
+.reclaim-stack {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(380px, calc(100vw - 24px));
+}
+.reclaim-card {
+  padding: 12px 14px;
+  background: var(--yellow);
+  font-weight: 700;
+  animation: pop-in 0.3s ease-out;
+}
+.reclaim-card p {
+  margin: 0 0 8px;
+}
+.reclaim-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* ── Active game (never scrolls) ── */
+.tv-game {
+  height: 100dvh;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: calc(var(--u) * 0.8);
+  padding: calc(var(--u) * 0.4) calc(var(--u) * 1.2) calc(var(--u) * 0.5);
+}
+.next-banner {
+  border: var(--outline);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: calc(var(--u) * 0.6) calc(var(--u) * 1.4);
+  font-weight: 900;
+  font-size: clamp(1rem, calc(var(--u) * 2), 2.6rem);
+  text-align: center;
+  min-width: 0;
+}
+.banner-text {
+  animation: banner-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  overflow-wrap: anywhere;
+}
+.banner-timers {
+  display: flex;
+  justify-content: center;
+  gap: 2em;
+  flex-wrap: wrap;
+}
+.banner-timers:empty {
+  display: none;
+}
+.banner-timers .countdown {
+  flex: 0 1 22em;
+  margin-top: 0.2em;
+}
+.countdown-tv .countdown-text {
+  font-size: clamp(0.85rem, calc(var(--u) * 1.4), 1.8rem);
+}
+
+.tv-main {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  gap: calc(var(--u) * 1.6);
+  min-height: 0;
+}
+.tv-left {
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: calc(var(--u) * 1.2);
+}
+.spin-value {
+  position: absolute;
+  bottom: 2%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--yellow);
+  font-weight: 900;
+  font-size: clamp(1rem, calc(var(--u) * 1.8), 2rem);
+  padding: 0.2em 1em;
+  white-space: nowrap;
+  animation: pop-in-centered 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  z-index: 4;
+}
+.moment-sticker {
+  position: absolute;
+  top: 8%;
+  left: 50%;
+  transform: translateX(-50%) rotate(-4deg);
+  z-index: 5;
+  max-width: 90%;
+  text-align: center;
+  background: var(--ink);
+  color: var(--yellow);
+  border: var(--outline);
+  border-radius: 14px;
+  box-shadow: 4px 4px 0 var(--coral);
+  padding: 0.4em 0.9em;
+  font-weight: 900;
+  font-size: clamp(0.9rem, calc(var(--u) * 1.6), 1.8rem);
+  animation: pop-in-sticker 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.tv-right {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 1);
+  min-height: 0;
+  min-width: 0;
+}
+.board-head {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 1);
+  flex-wrap: wrap;
+  padding-top: 4px;
+}
+.category-badge {
+  background: var(--lavender);
+  font-weight: 900;
+  font-size: clamp(1rem, calc(var(--u) * 2), 2.6rem);
+  padding: 0.15em 0.9em;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.round-badge {
+  font-weight: 900;
+  font-size: clamp(0.85rem, calc(var(--u) * 1.2), 1.3rem);
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  padding: 0.15em 0.9em;
+  background: var(--white);
+  white-space: nowrap;
+}
+.round-badge.is-tb {
+  background: var(--coral);
+  animation: pulse 0.9s infinite alternate;
+}
+.board-area {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--u) * 0.6);
+}
+.hint-strip {
+  border: 2px dashed var(--ink);
+  border-radius: 14px;
+  padding: calc(var(--u) * 0.5) calc(var(--u) * 1.1);
+  font-size: clamp(0.9rem, calc(var(--u) * 1.5), 2rem);
+  font-weight: 700;
+  opacity: 0.6;
+}
+.hint-strip.is-shown {
+  border-style: solid;
+  border-width: 3px;
+  background: var(--yellow);
+  box-shadow: var(--shadow-sm);
+  opacity: 1;
+  animation: pop-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.tv-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.tv-join {
+  font-weight: 700;
+  font-size: clamp(0.75rem, 1vw, 1rem);
+  opacity: 0.75;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+/* Round over overlay */
+.round-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(24, 24, 27, 0.35);
+  display: grid;
+  place-items: center;
+  z-index: 40;
+  padding: 16px;
+  animation: fade-in 0.3s;
+}
+.round-card {
+  background: var(--team);
+  padding: clamp(16px, 4dvh, 48px) clamp(16px, 4vw, 64px);
+  text-align: center;
+  max-width: min(80vw, 1200px);
+  animation: pop-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.round-card-kicker {
+  font-weight: 900;
+  font-size: clamp(1rem, 3vmin, 1.8rem);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.round-card-team {
+  font-weight: 900;
+  font-size: clamp(2rem, 7vmin, 4.2rem);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.round-card-phrase {
+  margin: 2dvh 0;
+  background: var(--white);
+  border: var(--outline);
+  border-radius: 14px;
+  padding: 1dvh 2vw;
+  font-weight: 900;
+  font-size: clamp(1.3rem, 4.4vmin, 2.6rem);
+}
+.round-card-payout {
+  font-weight: 900;
+  font-size: clamp(1.2rem, 4vmin, 2.4rem);
+}
+.round-card-note {
+  font-size: clamp(0.9rem, 2vmin, 1.2rem);
+  font-weight: 700;
+}
+
+/* Game over */
+.tv-over {
+  height: 100dvh;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  gap: 2dvh;
+  padding: 2dvh 2vw 1dvh;
+}
+.over-head {
+  position: relative;
+  text-align: center;
+  padding: 0 3.5rem;
+}
+.over-title {
+  margin: 0;
+  font-weight: 900;
+  font-size: clamp(2rem, 7vmin, 4.6rem);
+  text-shadow: 4px 4px 0 var(--yellow);
+}
+.over-tagline {
+  margin: 0.3em 0 0;
+  font-weight: 900;
+  font-size: clamp(0.95rem, 2.4vmin, 1.4rem);
+  color: var(--muted);
+}
+.over-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 2vw;
+}
+.over-actions .pop-btn {
+  font-size: clamp(1rem, 1.6vw, 1.35rem);
+}
+
+@keyframes pop-in-centered {
+  0% {
+    transform: translateX(-50%) scale(0.6);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(-50%) scale(1);
+    opacity: 1;
+  }
+}
+@keyframes pop-in-sticker {
+  0% {
+    transform: translateX(-50%) rotate(-4deg) scale(0.6);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(-50%) rotate(-4deg) scale(1);
+    opacity: 1;
+  }
+}
+
+/* ── Narrower screens: two how-to columns ── */
+@media (max-width: 1100px) {
+  .howto {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ── Short landscape (16:10 laptops with browser chrome, 1024×768): the how-to strip
+   collapses to one line of titles ── */
+@media (orientation: landscape) and (max-height: 860px) {
+  .howto {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .howto-body {
+    display: none;
+  }
+  .howto-step {
+    align-items: center;
+  }
+  .howto-icon {
+    font-size: 1.3rem;
+  }
+}
+
+/* ── Portrait / narrow: wheel above board, team cards scroll sideways ── */
+@media (orientation: portrait), (max-aspect-ratio: 1/1) {
+  .tv-root {
+    --u: min(1.25vw, 1dvh);
+  }
+  .tv-main {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  }
+  .team-row {
+    overflow-x: auto;
+    scrollbar-width: thin;
+    padding-bottom: 10px;
+  }
+  .team-card {
+    flex: 0 0 clamp(150px, 30vw, 240px);
+  }
+  .team-card.is-active {
+    transform: none;
+  }
+  .podium-col {
+    width: 28vw;
+  }
+}

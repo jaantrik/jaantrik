@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Logo } from "../../components/Logo.tsx";
+import { HostApp } from "../../components/host/HostApp.tsx";
 
 export const metadata: Metadata = {
   title: "Host a game",
@@ -7,11 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return (
-    <main className="page">
-      <Logo size="md" as="div" />
-      <h1>Host a game</h1>
-      <p>The big-screen host view is coming soon.</p>
-    </main>
-  );
+  return <HostApp />;
 }
