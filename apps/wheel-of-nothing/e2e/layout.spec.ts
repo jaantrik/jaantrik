@@ -7,7 +7,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { WebSocket } from "ws";
 import { parseServerMessage } from "../src/client/server-message.ts";
 import { MAX_TEAM_NAME } from "../src/engine/constants.ts";
-import type { ClientMessage } from "../src/protocol/messages.ts";
+import { MAX_CLIENT_FRAME, type ClientMessage } from "../src/protocol/messages.ts";
 import type { PublicState } from "../src/protocol/types.ts";
 import { candidates, createRoom, expectCleanLayout, holdTimers, MOCK } from "./helpers.ts";
 
@@ -36,7 +36,9 @@ const NAMES = [
 class Bot {
   state: PublicState | null = null;
   teamId: string | null = null;
+  closed = false;
   private constructor(private readonly ws: WebSocket) {
+    ws.on("close", () => (this.closed = true));
     ws.on("message", (data: Buffer) => {
       const m = parseServerMessage(data.toString("utf8"));
       if (m?.type === "state") this.state = m.state;
@@ -45,6 +47,13 @@ class Bot {
   }
 
   static async join(code: string, name: string): Promise<Bot> {
+    const bot = await Bot.connect(code);
+    bot.send({ type: "join", teamName: name });
+    return bot;
+  }
+
+  /** A phone that has said hello but has no team. */
+  static async connect(code: string): Promise<Bot> {
     const ws = new WebSocket(
       `${MOCK.replace("http", "ws")}/games/wheel-of-nothing/api/rooms/${code}/ws`,
     );
@@ -54,8 +63,11 @@ class Bot {
     });
     const bot = new Bot(ws);
     bot.send({ type: "hello", v: 1, role: "player" });
-    bot.send({ type: "join", teamName: name });
     return bot;
+  }
+
+  sendRaw(frame: string): void {
+    this.ws.send(frame);
   }
 
   send(message: ClientMessage): void {
@@ -75,9 +87,10 @@ class Bot {
 async function eachViewport(page: Page, what: string, mayScroll: boolean): Promise<void> {
   for (const vp of VIEWPORTS) {
     await page.setViewportSize(vp);
-    // Let ResizeObservers and fitted text settle.
-    await page.waitForTimeout(250);
-    await expectCleanLayout(page, `${what} at ${vp.width}×${vp.height}`, { mayScroll });
+    // Retried while ResizeObservers and fitted text settle.
+    await expect(async () => {
+      await expectCleanLayout(page, `${what} at ${vp.width}×${vp.height}`, { mayScroll });
+    }).toPass({ timeout: 5000 });
   }
 }
 
@@ -88,6 +101,31 @@ async function until(check: () => boolean, what: string, ms = 20_000): Promise<v
     await new Promise((r) => setTimeout(r, 50));
   }
 }
+
+// The mock is a dev tool, but one bad frame mustn't take every room (and `dev:mock`) down.
+test("the mock survives an oversized frame", async ({ page }) => {
+  const code = await createRoom(page);
+  const rude = await Bot.join(code, "Rude");
+  rude.sendRaw("x".repeat(MAX_CLIENT_FRAME + 1));
+  await until(() => rude.closed, "the socket to close");
+  const polite = await Bot.join(code, "Polite");
+  await until(() => polite.teamId !== null, "another team to join");
+  polite.close();
+});
+
+// A reclaim the phone gave up on by joining another team can no longer be approved.
+test("the mock drops a reclaim once the phone joins a team", async ({ page }) => {
+  const code = await createRoom(page);
+  const owner = await Bot.join(code, "Owls");
+  await until(() => owner.teamId !== null, "the first team");
+  const asker = await Bot.connect(code);
+  asker.send({ type: "reclaim", teamId: owner.teamId ?? "" });
+  await expect(page.getByText(/wants to take over/)).toBeVisible();
+  asker.send({ type: "join", teamName: "Bats" });
+  await expect(page.getByText(/wants to take over/)).toBeHidden();
+  owner.close();
+  asker.close();
+});
 
 for (const teams of [3, 8]) {
   test(`host screen layout with ${teams} teams`, async ({ page }) => {

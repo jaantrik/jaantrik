@@ -4,8 +4,8 @@
 // - `pnpm test:e2e`: against `next dev` and the dev-only mock room server.
 // - `pnpm test:e2e:worker`: the full game against the built pages and the real Worker in
 //   `wrangler dev`. Needs `.dev.vars` (see `.dev.vars.example`) and network access for
-//   Turnstile's test widget. The layout specs need the mock's timer hooks, so they're
-//   skipped.
+//   Turnstile's test widget. Only the game specs run: the layout specs need the mock's
+//   timer hooks.
 
 import { defineConfig } from "@playwright/test";
 
@@ -21,7 +21,8 @@ const gameUrl = `http://localhost:${port}/games/wheel-of-nothing/`;
 
 export default defineConfig({
   testDir: "e2e",
-  testIgnore: worker ? "layout.spec.ts" : [],
+  // The host specs would also run the Worker into its limit on new rooms per minute.
+  testIgnore: worker ? ["layout.spec.ts", "host.spec.ts"] : [],
   timeout: 120_000,
   expect: { timeout: 15_000 },
   fullyParallel: false,
