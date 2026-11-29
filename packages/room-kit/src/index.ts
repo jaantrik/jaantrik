@@ -9,6 +9,13 @@ export {
 } from "./codes.ts";
 export { isAllowedOrigin, parseOriginList } from "./origin.ts";
 export {
+  allowByBinding,
+  SocketRateLimiter,
+  TokenBucket,
+  WindowLimiter,
+  type RateLimitBinding,
+} from "./rate-limit.ts";
+export {
   generateId,
   generateToken,
   hashToken,
