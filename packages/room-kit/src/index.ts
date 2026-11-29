@@ -2,6 +2,12 @@
 // No game rules live here.
 
 export {
+  claimRoomCode,
+  generateRoomCode,
+  RoomCodeExhaustedError,
+  type RoomCodeFormat,
+} from "./codes.ts";
+export {
   generateId,
   generateToken,
   hashToken,
