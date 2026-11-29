@@ -225,6 +225,7 @@ function onMessage(room: Room, peer: Peer, m: ClientMessage): void {
         const t = token();
         room.teamTokens.set(r.reply.teamId, t);
         peer.teamId = r.reply.teamId;
+        withdrawReclaims(room, peer);
         sendTo(peer, { type: "you", teamId: r.reply.teamId, token: t });
       } else if (r.reply?.type === "toast") {
         sendTo(peer, { type: "toast", text: r.reply.text });
@@ -301,14 +302,19 @@ function settingsUpdate(u: v.InferOutput<typeof HostSettingsUpdate>): Partial<Ho
   return out;
 }
 
-function onClose(room: Room, peer: Peer): void {
-  room.peers.delete(peer);
+/** Drop a device's pending takeover requests: it left, or joined a team of its own. */
+function withdrawReclaims(room: Room, peer: Peer): void {
   for (const [id, r] of room.reclaims) {
     if (r.peer === peer) {
       room.reclaims.delete(id);
       broadcast(room, { type: "reclaimCleared", requestId: id });
     }
   }
+}
+
+function onClose(room: Room, peer: Peer): void {
+  room.peers.delete(peer);
+  withdrawReclaims(room, peer);
   const teamId = peer.teamId;
   if (teamId && peersOnTeam(room, teamId).length === 0)
     apply(room, { type: "disconnected", teamId });
@@ -436,6 +442,9 @@ server.on("upgrade", (req, socket, head) => {
       if (!peer.role && m.type === "hello") onHello(room, peer, m);
       else onMessage(room, peer, m);
     });
+    // An oversized frame is reported as an error before the socket closes; unhandled, it
+    // would end the process. Cleanup happens on "close".
+    ws.on("error", (error) => console.warn(`[mock] socket error: ${error.message}`));
     ws.on("close", () => onClose(room, peer));
   });
 });
