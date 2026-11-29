@@ -3,15 +3,21 @@
 // - The first frame on every socket is `hello` (the server rejects anything else first).
 // - Lost connections retry with jittered exponential backoff; wake() retries right away
 //   (page visible again, network back online).
-// - A "ping" text frame every 20 s keeps proxies from dropping idle sockets; the room
-//   answers "pong" without waking up. Silence for too long means a half-open socket, so
-//   the connection is replaced.
+// - A "ping" text frame every PING_INTERVAL_MS keeps the team online: the room closes
+//   sockets it hasn't heard from, and answers "pong" without waking up. Silence for too
+//   long means a half-open socket, so the connection is replaced.
 // - Close codes from the room (protocol CLOSE) end the retry loop where retrying can't help.
 //
 // No React and no DOM globals here: timers and the socket factory are injectable, so the
 // unit tests drive it with a fake socket and fake time.
 
-import { CLOSE, type ClientMessage, type ServerMessage } from "../protocol/messages.ts";
+import {
+  CLOSE,
+  HEARTBEAT_PING,
+  PING_INTERVAL_MS,
+  type ClientMessage,
+  type ServerMessage,
+} from "../protocol/messages.ts";
 import { parseServerMessage } from "./server-message.ts";
 
 export type ConnectionStatus =
@@ -79,9 +85,8 @@ export interface ConnectionOptions {
   deps?: Partial<ConnectionDeps>;
 }
 
-export const PING_INTERVAL_MS = 20_000;
 /** No frame at all (not even "pong") for this long means the socket is dead. */
-export const SILENCE_LIMIT_MS = 50_000;
+export const SILENCE_LIMIT_MS = 25_000;
 export const BACKOFF_BASE_MS = 500;
 export const BACKOFF_MAX_MS = 10_000;
 export const RATE_LIMITED_DELAY_MS = 15_000;
@@ -156,7 +161,7 @@ export class RoomConnection {
     if (!this.started || TERMINAL_STATUSES.has(this.status)) return;
     if (this.socket && this.opened) {
       // An open socket can still be half-dead after sleep: check it's been heard from.
-      if (this.deps.now() - this.lastFrameAt > PING_INTERVAL_MS) this.send("ping");
+      if (this.deps.now() - this.lastFrameAt > PING_INTERVAL_MS) this.send(HEARTBEAT_PING);
       return;
     }
     this.cancelRetry();
@@ -174,11 +179,11 @@ export class RoomConnection {
   }
 
   /** Send a message; false if the socket isn't open (the caller should not assume delivery). */
-  send(message: ClientMessage | "ping"): boolean {
+  send(message: ClientMessage | typeof HEARTBEAT_PING): boolean {
     const ws = this.socket;
     if (!ws || !this.opened || ws.readyState !== OPEN) return false;
     try {
-      ws.send(message === "ping" ? "ping" : JSON.stringify(message));
+      ws.send(message === HEARTBEAT_PING ? message : JSON.stringify(message));
       return true;
     } catch {
       return false;
@@ -301,7 +306,7 @@ export class RoomConnection {
         this.scheduleRetry(true);
         return;
       }
-      this.send("ping");
+      this.send(HEARTBEAT_PING);
     }, PING_INTERVAL_MS);
   }
 

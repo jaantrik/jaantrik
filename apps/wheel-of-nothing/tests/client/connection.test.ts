@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   BACKOFF_MAX_MS,
-  PING_INTERVAL_MS,
   RATE_LIMITED_DELAY_MS,
   RoomConnection,
   SILENCE_LIMIT_MS,
@@ -11,7 +10,13 @@ import {
   type SocketHandlers,
   type SocketLike,
 } from "../../src/client/connection.ts";
-import { CLOSE, PROTOCOL_VERSION, type ServerMessage } from "../../src/protocol/messages.ts";
+import {
+  CLOSE,
+  PING_INTERVAL_MS,
+  PROTOCOL_VERSION,
+  STALE_SOCKET_MS,
+  type ServerMessage,
+} from "../../src/protocol/messages.ts";
 
 // ── fakes ──
 
@@ -212,7 +217,7 @@ describe("RoomConnection", () => {
     expect(t.clock.pending).toBe(0); // the pending retry was cancelled
   });
 
-  it("sends a ping every 20 s while open", () => {
+  it("pings often enough that the room keeps the socket", () => {
     const t = setup();
     t.conn.start();
     t.last().open();
@@ -220,6 +225,7 @@ describe("RoomConnection", () => {
     t.last().receive("pong");
     t.clock.advance(PING_INTERVAL_MS);
     expect(t.last().sent.filter((f) => f === "ping")).toHaveLength(2);
+    expect(PING_INTERVAL_MS).toBeLessThan(STALE_SOCKET_MS / 2);
   });
 
   it("replaces a silent (half-open) socket", () => {
