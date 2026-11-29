@@ -138,7 +138,10 @@ describe("spin cap", () => {
     d.clearFlash();
     expect(d.pub.banner.text).toMatch(/no more spins/);
 
+    const before = d.team(a).roundBank;
     d.send({ type: "buyVowelStart", teamId: a }).send({ type: "vowel", teamId: a, letter: "O" });
+    expect(d.team(a).roundBank).toBe(before - 250);
+    expect(d.state.guessed).toContain("O");
     expect(d.cur.id).toBe(a);
 
     d.send({ type: "pass", teamId: b });
