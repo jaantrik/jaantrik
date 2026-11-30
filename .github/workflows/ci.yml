@@ -36,6 +36,17 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
         run: pnpm exec commitlint --from "$BASE" --to "$HEAD"
+      # commitlint ignores these, and a rebase merge would land them on main as written.
+      - name: Reject unsquashed commits
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          subjects=$(git log --format=%s "$BASE..$HEAD")
+          if grep -E '^(fixup|squash|amend)!' <<< "$subjects"; then
+            echo "Squash these commits before merging."
+            exit 1
+          fi
       - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm turbo run typecheck typecheck:root test build
