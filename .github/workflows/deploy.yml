@@ -1,7 +1,7 @@
 name: Deploy
 
-# Deploys one app to production. release.yml calls this for each new release; run it manually to
-# retry, roll back or ship a change that no release covers.
+# Deploys one release of one app to production. release.yml and hotfix.yml call this for each new
+# release; run it manually to retry or roll back.
 on:
   workflow_call:
     inputs:
@@ -26,9 +26,8 @@ on:
           - apps/site
           - apps/wheel-of-nothing
       ref:
-        description: Release tag, or a branch or commit on main
+        description: Release tag, such as wheel-of-nothing-v0.1.0
         required: true
-        default: main
 
 permissions:
   contents: read
@@ -43,12 +42,20 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      - name: Check that the ref is a release tag of this app
+        env:
+          APP: ${{ inputs.app }}
+          REF: ${{ inputs.ref }}
+        run: |
+          if [[ "$REF" != "${APP#apps/}-v"* ]]; then
+            echo "Expected a release tag starting with ${APP#apps/}-v, got $REF."
+            exit 1
+          fi
       - uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.ref }}
+          # Fully qualified, so a branch with the same name can't be deployed.
+          ref: refs/tags/${{ inputs.ref }}
           fetch-depth: 0
-      - name: Check that the ref is on main
-        run: git merge-base --is-ancestor HEAD origin/main
       - uses: ./.github/actions/setup
       - name: Deploy
         env:

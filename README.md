@@ -64,17 +64,37 @@ Each app is its own Cloudflare Worker, served under a path:
 | `ci.yml`      | Pull requests              | Dependencies, commits, format, lint, types, tests, build          |
 | `preview.yml` | Pull requests              | Preview of affected apps on every push; deleted on merge or close |
 | `release.yml` | Push to `main`             | Release pull requests; tags, releases and deploys released apps   |
-| `deploy.yml`  | Called by releases, manual | Production deploy of one app from a tag or commit on `main`       |
+| `hotfix.yml`  | Manual                     | Releases and deploys chosen commits on top of an earlier release  |
+| `deploy.yml`  | Called by releases, manual | Production deploy of one app's release tag                        |
 
 `main` is protected by a repository ruleset. Changes arrive through pull requests, merged by rebase, once `checks` and the preview `deploy` job pass on a branch that is up to date with `main`.
 
 Merging to `main` doesn't deploy. Merging an app's release pull request ships that app: see [releases](CONTRIBUTING.md#releases).
 
-Run `deploy.yml` manually, choosing the app and ref, to:
+### Hotfix
 
-- **Retry** a failed deploy: use the release tag.
-- **Roll back:** use an earlier release tag.
-- **Ship what no release covers**, such as a dependency update or a change only in `packages/`: use `main`. This also ships every unreleased change to that app.
+To ship a fix without the rest of `main`, merge it into `main` as usual, then run:
+
+```bash
+gh workflow run hotfix.yml -f app=apps/wheel-of-nothing -f commits="<sha> <sha>"
+```
+
+Use the commit SHAs as they appear on `main`. The workflow applies them to the app's latest release, runs its build, tests and type checks, publishes a release such as `wheel-of-nothing-v0.2.0+hotfix.1` and deploys it. There is nothing to merge back, and `package.json` and the changelog keep their versions.
+
+- It also ships changes that open no release, such as dependency updates or changes only in `packages/`.
+- If the commits conflict, the run fails and prints the commands to resolve them on a `release/*` branch.
+- After a rollback, add `-f base=<tag that is live>`, or the fix goes on top of the release you rolled back.
+
+### Rollback and retry
+
+Deploy any release tag of an app. Use an earlier tag to roll back, or the same tag to retry a failed deploy:
+
+```bash
+gh release list
+gh workflow run deploy.yml -f app=apps/wheel-of-nothing -f ref=wheel-of-nothing-v0.1.0
+```
+
+A rollback restores code, not Durable Object data, so check that the older code can read what is stored. It lasts until the next release or hotfix, so fix or revert the bad change on `main` first.
 
 Automated review:
 
