@@ -53,6 +53,12 @@ Automated checks run on your pull request. For first-time and other outside cont
 
 A maintainer then reviews the change. This is a small project, so replies may take a while.
 
+## Releases
+
+[release-please](https://github.com/googleapis/release-please) keeps a release pull request open for each app with unreleased features or fixes. A maintainer merges it when the changes are worth announcing, which tags the app and publishes a GitHub release. Don't edit versions or changelogs by hand.
+
+Releases don't control deployment: every merge to `main` deploys.
+
 ## License and contributor agreement
 
 Code in `packages/` is [MIT](packages/tsconfig/LICENSE) licensed. Everything else is [AGPL-3.0-only](LICENSE). Names and logos are covered by [TRADEMARKS.md](TRADEMARKS.md).

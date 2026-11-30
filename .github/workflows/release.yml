@@ -1,0 +1,30 @@
+name: Release
+
+# Keeps one release pull request open per app. Merging it tags the app and publishes a GitHub release.
+# Deployment is separate: every push to main deploys, released or not.
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: release
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Pull requests opened with the default token don't start CI, which the main ruleset requires.
+      - uses: actions/create-github-app-token@v3
+        id: token
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-issues: write
+          permission-pull-requests: write
+      - uses: googleapis/release-please-action@v5
+        with:
+          token: ${{ steps.token.outputs.token }}
