@@ -1,7 +1,7 @@
 name: Release
 
-# Keeps one release pull request open per app. Merging it tags the app and publishes a GitHub release.
-# Deployment is separate: every push to main deploys, released or not.
+# Keeps one release pull request open per app. Merging it tags the app, publishes a GitHub release
+# and deploys that tag to production. Nothing else deploys automatically.
 on:
   push:
     branches: [main]
@@ -15,6 +15,8 @@ jobs:
   release-please:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      released: ${{ steps.released.outputs.apps }}
     steps:
       # Pull requests opened with the default token don't start CI, which the main ruleset requires.
       - uses: actions/create-github-app-token@v3
@@ -26,5 +28,32 @@ jobs:
           permission-issues: write
           permission-pull-requests: write
       - uses: googleapis/release-please-action@v5
+        id: release
         with:
           token: ${{ steps.token.outputs.token }}
+      - name: List released apps
+        id: released
+        env:
+          OUTPUTS: ${{ toJSON(steps.release.outputs) }}
+        run: |
+          apps=$(jq -c '[(.paths_released // "[]" | fromjson)[] as $app
+            | {app: $app, tag: .[$app + "--tag_name"]}]' <<< "$OUTPUTS")
+          echo "apps=$apps" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: release-please
+    if: needs.release-please.outputs.released != '[]'
+    strategy:
+      # One app failing to deploy must not stop the other.
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.release-please.outputs.released) }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/deploy.yml
+    with:
+      app: ${{ matrix.app }}
+      ref: ${{ matrix.tag }}
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

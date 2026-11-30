@@ -55,9 +55,7 @@ A maintainer then reviews the change. This is a small project, so replies may ta
 
 ## Releases
 
-[release-please](https://github.com/googleapis/release-please) keeps a release pull request open for each app with unreleased features or fixes. A maintainer merges it when the changes are worth announcing, which tags the app and publishes a GitHub release. Don't edit versions or changelogs by hand.
-
-Releases don't control deployment: every merge to `main` deploys.
+[release-please](https://github.com/googleapis/release-please) keeps a release pull request open for each app with unreleased features or fixes. Merging a change to `main` doesn't deploy it. A maintainer merges the release pull request when the batch is ready, which tags the app, publishes a GitHub release and deploys it to production. Don't edit versions or changelogs by hand.
 
 ## License and contributor agreement
 
