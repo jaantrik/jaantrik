@@ -59,15 +59,22 @@ Each app is its own Cloudflare Worker, served under a path:
 
 ## CI and deployment
 
-| Workflow      | Runs on                | Does                                                              |
-| ------------- | ---------------------- | ----------------------------------------------------------------- |
-| `ci.yml`      | Pull requests          | Dependencies, commits, format, lint, types, tests, build          |
-| `preview.yml` | Pull requests          | Preview of affected apps on every push; deleted on merge or close |
-| `deploy.yml`  | Push to `main`, manual | Production deploy of affected apps; a manual run deploys all      |
+| Workflow      | Runs on                    | Does                                                              |
+| ------------- | -------------------------- | ----------------------------------------------------------------- |
+| `ci.yml`      | Pull requests              | Dependencies, commits, format, lint, types, tests, build          |
+| `preview.yml` | Pull requests              | Preview of affected apps on every push; deleted on merge or close |
+| `release.yml` | Push to `main`             | Release pull requests; tags, releases and deploys released apps   |
+| `deploy.yml`  | Called by releases, manual | Production deploy of one app from a tag or commit on `main`       |
 
 `main` is protected by a repository ruleset. Changes arrive through pull requests, merged by rebase, once `checks` and the preview `deploy` job pass on a branch that is up to date with `main`.
 
-If a production deploy fails, run `deploy.yml` manually: the next push only considers its own changes.
+Merging to `main` doesn't deploy. Merging an app's release pull request ships that app: see [releases](CONTRIBUTING.md#releases).
+
+Run `deploy.yml` manually, choosing the app and ref, to:
+
+- **Retry** a failed deploy: use the release tag.
+- **Roll back:** use an earlier release tag.
+- **Ship what no release covers**, such as a dependency update or a change only in `packages/`: use `main`. This also ships every unreleased change to that app.
 
 Automated review:
 
@@ -75,7 +82,7 @@ Automated review:
 - **CodeQL** scans code through GitHub's default setup, configured in the repository settings.
 - **Dependabot** opens grouped update pull requests monthly. They get no preview, since they can't read secrets.
 
-Repository secrets: `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+Repository secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and `RELEASE_APP_PRIVATE_KEY`. Variable: `RELEASE_APP_CLIENT_ID`, for the GitHub App that opens release pull requests.
 
 Each pull request gets previews at `https://pr-<number>-<worker>.<subdomain>.workers.dev`, updated on every push and deleted when it is merged or closed. A comment on the pull request lists the links.
 
