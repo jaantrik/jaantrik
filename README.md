@@ -69,7 +69,7 @@ Each app is its own Cloudflare Worker, served under a path:
 
 `main` is protected by a repository ruleset. Changes arrive through pull requests, merged by rebase, once `checks` and the preview `deploy` job pass on a branch that is up to date with `main`.
 
-Merging to `main` doesn't deploy. Merging an app's release pull request ships that app: see [releases](CONTRIBUTING.md#releases).
+Merging to `main` doesn't deploy. Merging an app's release pull request ships that app: see [releases](CONTRIBUTING.md#releases). Only apps with a `deploy` script reach production. Without one, releases and hotfixes are still published, and the deploy job warns that nothing was deployed.
 
 ### Hotfix
 
