@@ -42,13 +42,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: Check that the ref is a release tag of this app
+      - name: Check that the ref is a published release of this app
         env:
           APP: ${{ inputs.app }}
           REF: ${{ inputs.ref }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           if [[ "$REF" != "${APP#apps/}-v"* ]]; then
             echo "Expected a release tag starting with ${APP#apps/}-v, got $REF."
+            exit 1
+          fi
+          draft=$(gh release view "$REF" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)
+          if [ "$draft" != "false" ]; then
+            echo "$REF has no published release."
             exit 1
           fi
       - uses: actions/checkout@v7
@@ -62,4 +68,10 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           APP: ${{ inputs.app }}
-        run: pnpm turbo run deploy --filter="./$APP"
+        # Turborepo succeeds without doing anything when an app has no deploy script.
+        run: |
+          if ! jq -e '.scripts.deploy' "$APP/package.json" > /dev/null; then
+            echo "::warning::$APP has no deploy script, so nothing was deployed."
+            exit 0
+          fi
+          pnpm turbo run deploy --filter="./$APP"
