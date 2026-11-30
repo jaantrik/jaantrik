@@ -1,0 +1,110 @@
+name: Hotfix
+
+# Ships chosen commits from main on top of an app's latest release, without the rest of main:
+# applies them, runs the checks, then tags, publishes a release and deploys it.
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: App to fix
+        required: true
+        type: choice
+        options:
+          - apps/site
+          - apps/wheel-of-nothing
+      commits:
+        description: Commits on main to ship, separated by spaces
+      base:
+        description: Release tag to fix (blank for the latest release; set it after a rollback)
+      branch:
+        description: Only after a conflict, instead of commits (a release/* branch)
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hotfix-${{ inputs.app }}
+
+env:
+  APP: ${{ inputs.app }}
+  COMMITS: ${{ inputs.commits }}
+  BRANCH: ${{ inputs.branch }}
+  # Used as the committer of the cherry-picked commits.
+  GIT_COMMITTER_NAME: github-actions[bot]
+  GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+
+jobs:
+  # Runs the app's code, so it can't write to the repository.
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      base: ${{ steps.hotfix.outputs.base }}
+      tag: ${{ steps.hotfix.outputs.tag }}
+      tree: ${{ steps.hotfix.outputs.tree }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Apply the fix
+        id: hotfix
+        env:
+          BASE: ${{ inputs.base }}
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/hotfix.ts
+      - uses: ./.github/actions/setup
+      - name: Check the fixed app
+        run: pnpm turbo run build test typecheck --filter="./$APP"
+
+  # Rebuilds the same commits without running any of the app's code, then publishes them.
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Apply the fix
+        id: hotfix
+        env:
+          BASE: ${{ needs.verify.outputs.base }}
+        run: node scripts/hotfix.ts
+      - name: Tag and publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.verify.outputs.tag }}
+          VERIFIED_TREE: ${{ needs.verify.outputs.tree }}
+          TREE: ${{ steps.hotfix.outputs.tree }}
+          NOTES: ${{ steps.hotfix.outputs.notes }}
+        run: |
+          if [ "$TREE" != "$VERIFIED_TREE" ]; then
+            echo "The code changed after it was checked. Run the hotfix again."
+            exit 1
+          fi
+          git tag "$TAG" HEAD
+          git push origin "refs/tags/$TAG"
+          # Not marked latest: release-please owns the version line.
+          gh release create "$TAG" --verify-tag --latest=false --title "$TAG" --notes "$NOTES"
+
+  deploy:
+    needs: [verify, publish]
+    uses: ./.github/workflows/deploy.yml
+    with:
+      app: ${{ inputs.app }}
+      ref: ${{ needs.verify.outputs.tag }}
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
