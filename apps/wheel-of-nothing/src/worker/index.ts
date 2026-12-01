@@ -23,6 +23,7 @@ import {
   type CreateRoomResponse,
 } from "../protocol/messages.ts";
 import type { Env } from "./env.ts";
+import { count } from "./stats.ts";
 
 export { Room } from "./room.ts";
 
@@ -109,6 +110,7 @@ async function createRoom(request: Request, env: Env): Promise<Response> {
         return (await stub.init({ code: candidate, hostTokenHash, speed })) || false;
       },
     );
+    count(env, "room_created");
     const body: CreateRoomResponse = { code, hostToken };
     return Response.json(body, { status: 201, headers: NO_STORE });
   } catch (cause) {
