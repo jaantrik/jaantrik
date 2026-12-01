@@ -19,6 +19,10 @@ const worker = process.env["E2E_TARGET"] === "worker";
 const port = worker ? WORKER_PORT : WEB_PORT;
 const gameUrl = `http://localhost:${port}/games/wheel-of-nothing/`;
 
+const ci = Boolean(process.env["CI"]);
+// Each target keeps its own report, so running one never overwrites the other.
+const target = worker ? "worker" : "mock";
+
 export default defineConfig({
   testDir: "e2e",
   // The host specs would also run the Worker into its limit on new rooms per minute.
@@ -27,12 +31,23 @@ export default defineConfig({
   expect: { timeout: 15_000 },
   fullyParallel: false,
   workers: 1,
-  reporter: [["list"]],
-  outputDir: "test-results",
+  forbidOnly: ci,
+  // A test that passes on retry is reported as flaky rather than failed.
+  retries: ci ? 1 : 0,
+  reporter: [
+    ["list"],
+    ["html", { open: "never", outputFolder: `playwright-report/${target}` }],
+    // Annotations on the pull request, and a results table on the workflow run.
+    ...(ci ? ([["github"], ["./e2e/summary-reporter.ts", { target }]] as const) : []),
+  ],
+  outputDir: `test-results/${target}`,
   use: {
     baseURL: gameUrl,
     channel: process.env["PW_CHANNEL"] ?? "chrome",
     trace: "retain-on-failure",
+    screenshot: "only-on-failure",
+    // Kept for failures only; `E2E_VIDEO=on` records every test.
+    video: process.env["E2E_VIDEO"] === "on" ? "on" : "retain-on-failure",
   },
   webServer: worker
     ? {

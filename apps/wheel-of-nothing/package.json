@@ -19,8 +19,8 @@
     "delete:preview": "node ../../scripts/delete-preview.ts",
     "dev:mock": "node scripts/dev-mock.ts",
     "mock-server": "node --experimental-transform-types --disable-warning=ExperimentalWarning scripts/mock-room-server.ts",
-    "test:e2e": "playwright test",
-    "test:e2e:worker": "E2E_TARGET=worker playwright test"
+    "test:e2e": "playwright install ffmpeg && playwright test",
+    "test:e2e:worker": "playwright install ffmpeg && E2E_TARGET=worker playwright test"
   },
   "dependencies": {
     "@jaantrik/room-kit": "workspace:*",

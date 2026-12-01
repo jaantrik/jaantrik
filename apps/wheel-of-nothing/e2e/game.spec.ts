@@ -2,8 +2,9 @@
 // code, a lost phone reclaims its team, and the game is played to the podium. Along the way:
 // Wi-Fi details never leave the host's browser and no puzzle text ships in a script.
 
-import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+import type { BrowserContext, Page } from "@playwright/test";
 import { STALE_SOCKET_MS } from "../src/protocol/messages.ts";
+import { expect, test } from "./fixtures.ts";
 import { candidates, createRoom, readBoard, sampleDeck } from "./helpers.ts";
 
 const WIFI_SSID = "E2E-Lounge-7731";
@@ -50,12 +51,12 @@ async function phoneToAct(phones: Page[]): Promise<Page | null> {
   return null;
 }
 
-test("host and two phones play a short game to the podium", async ({ browser }) => {
+test("host and two phones play a short game to the podium", async ({ newDevice }) => {
   const sent: string[] = [];
   const scripts: Promise<string>[] = [];
 
   // ── Host creates a room ──
-  const hostContext = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const hostContext = await newDevice("Host", { viewport: { width: 1440, height: 900 } });
   recordTraffic(hostContext, sent);
   const host = await hostContext.newPage();
   // The real Worker sends a content security policy; nothing the pages do may break it.
@@ -88,14 +89,14 @@ test("host and two phones play a short game to the podium", async ({ browser }) 
   await expect(host.getByText("No turn clock")).toBeVisible();
 
   // ── Phone 1 joins by link, phone 2 by typing the code ──
-  const p1Context = await browser.newContext(PHONE);
+  const p1Context = await newDevice("Phone 1", PHONE);
   recordTraffic(p1Context, sent);
   const p1 = await p1Context.newPage();
   recordScripts(p1, scripts);
   await p1.goto(`play/#${code}`);
   await joinWithName(p1, "Alpha Pack");
 
-  const p2Context = await browser.newContext(PHONE);
+  const p2Context = await newDevice("Phone 2", PHONE);
   recordTraffic(p2Context, sent);
   const p2 = await p2Context.newPage();
   await p2.goto("play/");
@@ -111,7 +112,7 @@ test("host and two phones play a short game to the podium", async ({ browser }) 
   await expect(host.locator(".lobby-team")).toHaveCount(2);
 
   // ── Alpha's phone is "lost": a new phone reclaims the team, the host approves ──
-  const p3Context = await browser.newContext(PHONE);
+  const p3Context = await newDevice("Phone 3", PHONE);
   recordTraffic(p3Context, sent);
   const p3 = await p3Context.newPage();
   await p3.goto(`play/#${code}`);
@@ -212,11 +213,11 @@ test("a phone with an unknown code is told so", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "No game with that code" })).toBeVisible();
 });
 
-test("a phone resumes after a refresh or a dropped connection", async ({ browser }) => {
-  const hostContext = await browser.newContext();
+test("a phone resumes after a refresh or a dropped connection", async ({ newDevice }) => {
+  const hostContext = await newDevice("Host");
   const host = await hostContext.newPage();
   const code = await createRoom(host);
-  const phoneContext = await browser.newContext(PHONE);
+  const phoneContext = await newDevice("Phone", PHONE);
   const phone = await phoneContext.newPage();
   // Pass the room socket through, keeping a handle to cut it.
   const cuts: (() => Promise<void>)[] = [];
@@ -248,12 +249,12 @@ test("a phone resumes after a refresh or a dropped connection", async ({ browser
 });
 
 // Only the real room closes silent sockets, so this needs the worker target.
-test("an idle phone stays online", async ({ browser }) => {
+test("an idle phone stays online", async ({ newDevice }) => {
   test.skip(process.env["E2E_TARGET"] !== "worker", "needs the real room");
-  const hostContext = await browser.newContext();
+  const hostContext = await newDevice("Host");
   const host = await hostContext.newPage();
   const code = await createRoom(host);
-  const first = await browser.newContext(PHONE);
+  const first = await newDevice("Phone 1", PHONE);
   const p1 = await first.newPage();
   // A dropped phone reconnects within a second, so count sockets rather than rely on the list.
   let sockets = 0;
@@ -263,7 +264,7 @@ test("an idle phone stays online", async ({ browser }) => {
 
   await host.waitForTimeout(STALE_SOCKET_MS + 5000);
   // The room only drops silent sockets when something else happens: a second phone joins.
-  const second = await browser.newContext(PHONE);
+  const second = await newDevice("Phone 2", PHONE);
   const p2 = await second.newPage();
   await p2.goto(`play/#${code}`);
   await joinWithName(p2, "Late Comers");

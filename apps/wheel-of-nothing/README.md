@@ -61,6 +61,10 @@ Bots work out answers from the sample puzzles, so the Worker must be using them 
 
 Browser tests use the installed Chrome. Set `PW_CHANNEL=chromium` to use Playwright's.
 
+Each run writes an HTML report, with a trace, screenshot and screen recordings (one per host or phone window) for every failure. `E2E_VIDEO=on pnpm test:e2e` records passing tests too. Recording needs Playwright's ffmpeg, which these commands install. Open it with `pnpm exec playwright show-report playwright-report/mock` (or `playwright-report/worker`).
+
+Pull requests that affect this app run both targets in the `e2e` job of `ci.yml`. The run's summary page shows the totals and any failed or flaky tests; the `e2e-reports` artifact holds the HTML reports for 14 days.
+
 ## Layout
 
 | Path                           | What it is                                                 |
