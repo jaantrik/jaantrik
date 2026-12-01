@@ -51,7 +51,7 @@ export default defineConfig({
   },
   webServer: worker
     ? {
-        command: `pnpm run build && pnpm exec wrangler dev --port ${WORKER_PORT}`,
+        command: `pnpm run build && pnpm exec wrangler dev --infer-origin-from-routes=false --port ${WORKER_PORT}`,
         url: gameUrl,
         timeout: 180_000,
         reuseExistingServer: false,
