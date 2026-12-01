@@ -155,10 +155,10 @@ jobs:
             printf '[Run summary](%s)' "$RUN"
             if [ -n "$REPORT" ]; then
               printf ' · [Download reports](%s) (traces, screenshots and videos; kept 14 days)\n\n' "$REPORT"
-              echo 'Unzip the download, then run from the repository root:'
+              echo 'Unzip the download, then run from the repository root. Use a full path: pnpm runs the command inside the app folder.'
               echo
               echo '```bash'
-              echo 'pnpm --filter "./apps/<app>" exec playwright show-report "<unzipped folder>/<app>/playwright-report/<target>"'
+              echo 'pnpm --filter "./apps/<app>" exec playwright show-report "<full path of unzipped folder>/<app>/playwright-report/<target>"'
               echo '```'
               echo
               echo '> [!CAUTION]'

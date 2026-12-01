@@ -65,10 +65,10 @@ Each run writes an HTML report, with a trace, screenshot and screen recordings (
 
 To open a report from CI, copy the two commands from the run's summary page or annotation. They need the [GitHub CLI](https://cli.github.com).
 
-Without the CLI, download `e2e-reports` from the pull request's browser test comment (or the bottom of the run's summary page), unzip it, and run from the repository root, with `worker` for the other target:
+Without the CLI, download `e2e-reports` from the pull request's browser test comment (or the bottom of the run's summary page), unzip it, and run from the repository root, with `worker` for the other target. Use a full path, because pnpm runs the command inside the app folder:
 
 ```bash
-pnpm --filter "./apps/wheel-of-nothing" exec playwright show-report "<unzipped folder>/wheel-of-nothing/playwright-report/mock"
+pnpm --filter "./apps/wheel-of-nothing" exec playwright show-report "<full path of unzipped folder>/wheel-of-nothing/playwright-report/mock"
 ```
 
 **Be careful:** comments, summaries and annotations are produced by the pull request's own code, and anything you run has your local access. Compare commands with this README on `main`, and treat reports from authors you don't know as untrusted.
