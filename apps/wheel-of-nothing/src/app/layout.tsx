@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { Analytics } from "../components/Analytics.tsx";
 import { DEFAULT_TAGLINE } from "../content/taglines.ts";
 import { GAME_DESCRIPTION, GAME_NAME, GAME_PATH, GAME_URL, SITE_URL } from "./site.ts";
 import "./globals.css";
@@ -43,7 +44,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        {children}
+        <Analytics />
+      </body>
     </html>
   );
 }
