@@ -29,6 +29,16 @@ function watchSockets(page: Page, sent: string[]): void {
   });
 }
 
+/** Effects the room announces once a spin has landed, whatever it landed on. */
+const SPIN_RESULT = /"type":"fx","fx":\{"type":"(landed|freeSpin|bankrupt|loseTurn|shield)"/;
+
+/** Every frame a page receives from the room, including after a reload. */
+function recordReceived(page: Page, received: string[]): void {
+  page.on("websocket", (ws) => {
+    ws.on("framereceived", (frame) => received.push(String(frame.payload)));
+  });
+}
+
 /** Script bodies served to a page, for the puzzle-leak check. */
 function recordScripts(page: Page, scripts: Promise<string>[]): void {
   page.on("response", (res) => {
@@ -66,6 +76,8 @@ test("host and two phones play a short game to the podium", async ({ newDevice }
   });
   watchSockets(host, sent);
   recordScripts(host, scripts);
+  const received: string[] = [];
+  recordReceived(host, received);
   const code = await createRoom(host);
 
   // ── Optional Wi-Fi QR: drawn locally, password hidden by default ──
@@ -148,12 +160,12 @@ test("host and two phones play a short game to the podium", async ({ newDevice }
       // One spin and a consonant, as a real turn would start.
       spun = true;
       await phone.getByRole("button", { name: /spin wheel/i }).click();
-      await expect(host.getByText(/spun the wheel/)).toBeVisible();
-      const grid = phone.getByRole("heading", { name: /pick a consonant/i });
-      await grid.or(phone.getByText(/bankrupt|lose a turn|free spin/i).first()).waitFor();
-      if (await grid.isVisible()) {
-        const letter = phone.locator(".letter-btn:not([disabled])").first();
-        await letter.click();
+      // The messages about a spin flash by at this speed, so wait for the room's own result.
+      const result = () => received.map((frame) => SPIN_RESULT.exec(frame)?.[1]).find(Boolean);
+      await expect.poll(result).toBeDefined();
+      if (result() === "landed") {
+        await expect(phone.getByRole("heading", { name: /pick a consonant/i })).toBeVisible();
+        await phone.locator(".letter-btn:not([disabled])").first().click();
       }
       continue;
     }
