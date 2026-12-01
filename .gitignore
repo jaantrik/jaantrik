@@ -5,6 +5,8 @@ out/
 .next/
 coverage/
 playwright-report/
+# Browser test reports downloaded from CI
+e2e-reports*/
 test-results/
 *.tsbuildinfo
 .wrangler/
