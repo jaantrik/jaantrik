@@ -25,3 +25,7 @@ catalog:
   typescript: 7.0.2
   vitest: 5.1.2
   wrangler: 4.169.0
+
+# Security: miniflare (inside wrangler) pins an old ws; keep every copy at the patched version.
+overrides:
+  ws: 8.23.0
