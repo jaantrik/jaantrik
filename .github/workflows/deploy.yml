@@ -16,6 +16,9 @@ on:
         required: true
       CLOUDFLARE_ACCOUNT_ID:
         required: true
+      # Held by the production environment, so callers don't pass it.
+      CONTENT_DEPLOY_KEY:
+        required: false
   workflow_dispatch:
     inputs:
       app:
@@ -41,6 +44,7 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    environment: production
     steps:
       - name: Check that the ref is a published release of this app
         env:
@@ -63,6 +67,25 @@ jobs:
           ref: refs/tags/${{ inputs.ref }}
           fetch-depth: 0
       - uses: ./.github/actions/setup
+      # Wheel of Nothing's real puzzles are private. They are fetched after dependencies are
+      # installed and only reach the Worker bundle, never a cached task or an artifact.
+      - name: Check access to the private puzzles
+        if: inputs.app == 'apps/wheel-of-nothing'
+        env:
+          CONTENT_DEPLOY_KEY: ${{ secrets.CONTENT_DEPLOY_KEY }}
+        run: |
+          if [ -z "$CONTENT_DEPLOY_KEY" ]; then
+            echo "::error::The production environment has no CONTENT_DEPLOY_KEY secret."
+            exit 1
+          fi
+      - name: Fetch the private puzzles
+        if: inputs.app == 'apps/wheel-of-nothing'
+        uses: actions/checkout@v7
+        with:
+          repository: jaantrik/content
+          ssh-key: ${{ secrets.CONTENT_DEPLOY_KEY }}
+          path: .content
+          persist-credentials: false
       - name: Deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -71,6 +94,9 @@ jobs:
           # Wheel of Nothing's Turnstile site key, built into its pages. Public by design.
           # Its secret key is set on the Worker.
           NEXT_PUBLIC_TURNSTILE_SITE_KEY: 0x4AAAAAAGbe5KaWi7sgAAvL
+          # Wheel of Nothing refuses to deploy without its private deck.
+          PUZZLES_FILE: ${{ github.workspace }}/.content/wheel-of-nothing/puzzles.json
+          REQUIRE_PRIVATE_CONTENT: "true"
         # Turborepo succeeds without doing anything when an app has no deploy script.
         run: |
           if ! jq -e '.scripts.deploy' "$APP/package.json" > /dev/null; then

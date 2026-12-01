@@ -12,6 +12,7 @@ const read = (file: string) => readFileSync(join(app, file), "utf8");
 const Vars = v.record(v.string(), v.string());
 const Wrangler = v.object({
   vars: Vars,
+  routes: v.array(v.object({ pattern: v.string(), zone_name: v.string() })),
   previews: v.object({ vars: Vars }),
 });
 
@@ -24,7 +25,13 @@ function wranglerConfig() {
 }
 
 describe("the deployed Worker", () => {
-  const { vars, previews } = wranglerConfig();
+  const { vars, previews, routes } = wranglerConfig();
+
+  it("takes only the game's path on the live site", () => {
+    expect(routes).toEqual([
+      { pattern: "jaantrik.dev/games/wheel-of-nothing*", zone_name: "jaantrik.dev" },
+    ]);
+  });
 
   it("accepts only the production origin", () => {
     expect(vars["ALLOWED_ORIGINS"]).toBe("https://jaantrik.dev");
@@ -57,6 +64,14 @@ describe("the production build", () => {
   it("gets a real Turnstile site key, not a test key", () => {
     const workflow = read("../../.github/workflows/deploy.yml");
     expect(workflow).toMatch(/^\s*NEXT_PUBLIC_TURNSTILE_SITE_KEY: 0x[\w-]+$/m);
+  });
+});
+
+describe("the production deploy", () => {
+  it("requires the private puzzle deck", () => {
+    const workflow = read("../../.github/workflows/deploy.yml");
+    expect(workflow).toMatch(/^\s*REQUIRE_PRIVATE_CONTENT: "true"$/m);
+    expect(workflow).toMatch(/^\s*environment: production$/m);
   });
 });
 

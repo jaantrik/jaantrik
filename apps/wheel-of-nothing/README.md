@@ -109,6 +109,16 @@ curl "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/analy
 
 Room codes, tokens, origin checks and rate limits come from [`packages/room-kit`](../../packages/room-kit).
 
+## Production
+
+Publishing a release of this app deploys it to `jaantrik.dev/games/wheel-of-nothing` (see [releases](../../CONTRIBUTING.md#releases)). Before the first one, the owner sets up:
+
+1. A private `jaantrik/content` repository with `wheel-of-nothing/puzzles.json`, at least 100 puzzles.
+2. A read-only deploy key on that repository.
+3. A GitHub environment named `production` on this repository, limited to `main`, with the private half of the key as the secret `CONTENT_DEPLOY_KEY`.
+
+The deploy fails without them. After the first deploy, add `TURNSTILE_SECRET_KEY` as a secret on the Worker; until then no game can be created.
+
 ## Puzzles
 
 The repository ships sample puzzles only. `PUZZLES_FILE` points the Worker at another deck, a JSON array of `{category, phrase, hint}`; `REQUIRE_PRIVATE_CONTENT=true` makes a missing, invalid or short (under 100 entries) deck fail the build.

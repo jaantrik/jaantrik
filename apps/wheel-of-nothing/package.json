@@ -14,6 +14,7 @@
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json && tsc -p src/worker/tsconfig.json && tsc -p tests/worker/tsconfig.json",
     "sounds": "node scripts/make-sounds.ts",
+    "deploy": "wrangler deploy",
     "rehearsal": "node scripts/rehearsal.ts",
     "deploy:preview": "node scripts/prepare-deck.ts && node ../../scripts/deploy-preview.ts",
     "delete:preview": "node ../../scripts/delete-preview.ts",
