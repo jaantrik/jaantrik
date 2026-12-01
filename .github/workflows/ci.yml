@@ -55,6 +55,10 @@ jobs:
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      rows: ${{ steps.results.outputs.rows }}
+      names: ${{ steps.results.outputs.names }}
+      report: ${{ steps.upload.outputs.artifact-url }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -76,6 +80,7 @@ jobs:
           --log-prefix=none
       # Open index.html from the download, or use `playwright show-report <folder>`.
       - name: Upload browser test reports
+        id: upload
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
@@ -83,3 +88,90 @@ jobs:
           path: apps/*/playwright-report/
           if-no-files-found: ignore
           retention-days: 14
+      - name: Link the reports on the summary page
+        if: ${{ !cancelled() && steps.upload.outputs.artifact-url != '' }}
+        env:
+          REPORT: ${{ steps.upload.outputs.artifact-url }}
+        run: echo "[Download the browser test reports]($REPORT)" >> "$GITHUB_STEP_SUMMARY"
+      - name: Collect results
+        id: results
+        if: ${{ !cancelled() }}
+        run: |
+          shopt -s nullglob
+          rows=(.e2e-summaries/*.row)
+          if [ ${#rows[@]} -gt 0 ]; then
+            delimiter="END_$(openssl rand -hex 16)"
+            {
+              echo "rows<<$delimiter"
+              cat "${rows[@]}"
+              echo "$delimiter"
+              echo "names<<$delimiter"
+              # Test names are shown in a code block, which backticks could close.
+              cat .e2e-summaries/*.names | tr -d '`' | head -n 30
+              echo "$delimiter"
+            } >> "$GITHUB_OUTPUT"
+          fi
+
+  # Separate from the other jobs so that write access never reaches pull request code.
+  e2e-comment:
+    needs: e2e
+    # Forks and Dependabot get a read-only token, so they can't comment.
+    if: >-
+      !cancelled() &&
+      github.event.pull_request.user.login != 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      (needs.e2e.outputs.rows != '' || needs.e2e.result == 'failure')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Create or update the browser test comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          RESULT: ${{ needs.e2e.result }}
+          ROWS: ${{ needs.e2e.outputs.rows }}
+          NAMES: ${{ needs.e2e.outputs.names }}
+          REPORT: ${{ needs.e2e.outputs.report }}
+        run: |
+          marker='<!-- e2e-summary -->'
+          icon='✅'
+          [ "$RESULT" = success ] || icon='❌'
+          body=$(
+            printf '%s\n### %s Browser tests\n\n' "$marker" "$icon"
+            if [ -n "$ROWS" ]; then
+              echo '| App | Target | Result | Passed | Failed | Flaky | Skipped | Time |'
+              echo '| --- | --- | --- | --- | --- | --- | --- | --- |'
+              printf '%s\n\n' "$ROWS"
+            else
+              printf 'The job failed before any test reported. See the run for the error.\n\n'
+            fi
+            if [ -n "$NAMES" ]; then
+              printf '```text\n%s\n```\n\n' "$NAMES"
+            fi
+            printf '[Run summary](%s)' "$RUN"
+            if [ -n "$REPORT" ]; then
+              printf ' · [Download reports](%s) (traces, screenshots and videos; kept 14 days)\n\n' "$REPORT"
+              echo 'Unzip the download, then run from the repository root:'
+              echo
+              echo '```bash'
+              echo 'pnpm --filter "./apps/<app>" exec playwright show-report "<unzipped folder>/<app>/playwright-report/<target>"'
+              echo '```'
+              echo
+              echo '> [!CAUTION]'
+              echo "> Check commands from a pull request against the app's README on \`main\` before running them, especially if you don't know its author."
+            fi
+            printf '\n\nUpdated for %s.' "${SHA:0:7}"
+          )
+
+          id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
+            --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\"))) | .id" |
+            head -n 1)
+          if [ -n "$id" ]; then
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -f body="$body" --silent
+          else
+            gh api --method POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$body" --silent
+          fi

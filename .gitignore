@@ -7,6 +7,9 @@ coverage/
 playwright-report/
 # Browser test reports downloaded from CI
 e2e-reports*/
+
+# Written by browser test reporters in CI
+.e2e-summaries/
 test-results/
 *.tsbuildinfo
 .wrangler/

@@ -65,6 +65,14 @@ Each run writes an HTML report, with a trace, screenshot and screen recordings (
 
 To open a report from CI, copy the two commands from the run's summary page or annotation. They need the [GitHub CLI](https://cli.github.com).
 
+Without the CLI, download `e2e-reports` from the pull request's browser test comment (or the bottom of the run's summary page), unzip it, and run from the repository root, with `worker` for the other target:
+
+```bash
+pnpm --filter "./apps/wheel-of-nothing" exec playwright show-report "<unzipped folder>/wheel-of-nothing/playwright-report/mock"
+```
+
+**Be careful:** comments, summaries and annotations are produced by the pull request's own code, and anything you run has your local access. Compare commands with this README on `main`, and treat reports from authors you don't know as untrusted.
+
 Pull requests that affect this app run both targets in the `e2e` job of `ci.yml`. The run's summary page shows the totals and any failed or flaky tests; the `e2e-reports` artifact holds the HTML reports for 14 days.
 
 ## Layout

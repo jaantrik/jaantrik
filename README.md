@@ -73,7 +73,7 @@ Each app is its own Cloudflare Worker, served under a path:
 
 `main` is protected by a repository ruleset. Changes arrive through pull requests, merged by rebase, once `checks` and the preview `deploy` job pass on a branch that is up to date with `main`.
 
-The `e2e` job runs the `test:e2e` and `test:e2e:worker` scripts of affected apps. It reports on the run's summary page and uploads the `playwright-report/` folders as the `e2e-reports` artifact.
+The `e2e` job runs the `test:e2e` and `test:e2e:worker` scripts of affected apps. It reports in a pull request comment and on the run's summary page, and uploads the `playwright-report/` folders as the `e2e-reports` artifact.
 
 Merging to `main` doesn't deploy. Merging an app's release pull request ships that app: see [releases](CONTRIBUTING.md#releases). Only apps with a `deploy` script reach production. Without one, releases and hotfixes are still published, and the deploy job warns that nothing was deployed.
 
