@@ -3,4 +3,7 @@
   <sitemap>
     <loc>https://jaantrik.dev/sitemap-site.xml</loc>
   </sitemap>
+  <sitemap>
+    <loc>https://jaantrik.dev/games/wheel-of-nothing/sitemap.xml</loc>
+  </sitemap>
 </sitemapindex>
