@@ -27,6 +27,12 @@ function wranglerConfig() {
 describe("the deployed Worker", () => {
   const { vars, previews, routes } = wranglerConfig();
 
+  it("runs locally under its own origin, not the route's", () => {
+    const flag = "--infer-origin-from-routes=false";
+    expect(read("package.json")).toContain(`"dev:worker": "wrangler dev ${flag}"`);
+    expect(read("playwright.config.ts")).toContain(`wrangler dev ${flag}`);
+  });
+
   it("takes only the game's path on the live site", () => {
     expect(routes).toEqual([
       { pattern: "jaantrik.dev/games/wheel-of-nothing*", zone_name: "jaantrik.dev" },

@@ -66,5 +66,7 @@
     },
   },
   // Production only. The trailing * also matches the path without a slash and with a query string.
+  // `wrangler dev` must run with --infer-origin-from-routes=false (as the scripts do), or it
+  // pretends to be jaantrik.dev and rewrites the page's Origin, which local settings reject.
   "routes": [{ "pattern": "jaantrik.dev/games/wheel-of-nothing*", "zone_name": "jaantrik.dev" }],
 }

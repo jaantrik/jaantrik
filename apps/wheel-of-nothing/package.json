@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "next dev",
-    "dev:worker": "wrangler dev",
+    "dev:worker": "wrangler dev --infer-origin-from-routes=false",
     "build": "next build && node scripts/nest-export.ts",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json && tsc -p src/worker/tsconfig.json && tsc -p tests/worker/tsconfig.json",
