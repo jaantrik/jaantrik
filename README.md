@@ -1,5 +1,9 @@
 # Jaantrik
 
+[![Latest site release](https://img.shields.io/github/v/release/jaantrik/jaantrik?filter=site-v*&label=release)](https://github.com/jaantrik/jaantrik/releases?q=site-v)
+[![Latest wheel-of-nothing release](https://img.shields.io/github/v/release/jaantrik/jaantrik?filter=wheel-of-nothing-v*&label=release)](https://github.com/jaantrik/jaantrik/releases?q=wheel-of-nothing-v)
+[![License: AGPL-3.0 apps, MIT packages](https://img.shields.io/badge/license-AGPL--3.0_apps_%7C_MIT_packages-blue)](#license)
+
 Monorepo for [jaantrik.dev](https://jaantrik.dev): web apps and games now, native apps later.
 
 Want to help? Read the [contributing guide](CONTRIBUTING.md).
