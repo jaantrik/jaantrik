@@ -36,10 +36,9 @@
   "analytics_engine_datasets": [{ "binding": "STATS", "dataset": "wheel_of_nothing_events" }],
   "vars": {
     "ALLOWED_ORIGINS": "https://jaantrik.dev",
-    // Cloudflare's always-pass Turnstile TEST site key; replace it with the real one at go-live.
-    // The secret is deliberately not here: production sets it with
+    // The Turnstile secret is deliberately not here: production sets it with
     // `wrangler secret put TURNSTILE_SECRET_KEY`, and until then no room can be created.
-    "TURNSTILE_SITE_KEY": "1x00000000000000000000AA",
+    // The site key is built into the pages (see .github/workflows/deploy.yml).
   },
   "workers_dev": true,
   "preview_urls": true,
@@ -63,7 +62,6 @@
     "vars": {
       // Preview hosts look like https://pr-<number>-jaantrik-wheel-of-nothing.jaantrik.workers.dev.
       "ALLOWED_ORIGINS": "https://pr-*-jaantrik-wheel-of-nothing.jaantrik.workers.dev",
-      "TURNSTILE_SITE_KEY": "1x00000000000000000000AA",
       "TURNSTILE_SECRET_KEY": "1x0000000000000000000000000000000AA",
     },
   },

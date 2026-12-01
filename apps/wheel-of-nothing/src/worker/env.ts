@@ -12,7 +12,6 @@ export interface Env {
   STATS?: AnalyticsEngineDataset;
   /** Comma-separated origins allowed to create rooms and connect; `*` covers part of a label. */
   ALLOWED_ORIGINS?: string;
-  TURNSTILE_SITE_KEY?: string;
   TURNSTILE_SECRET_KEY?: string;
   /**
    * "1" lets room creation ask for a timer speed-up (tests and rehearsals). Set only in
