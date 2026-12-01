@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/jaantrik/jaantrik/compare/site-v0.2.0...site-v0.3.0) (2026-12-01)
+
+
+### Features
+
+* **site:** list the game's sitemap ([365f953](https://github.com/jaantrik/jaantrik/commit/365f95309244f33f754edd8fcfc47761b54dba19))
+
 ## [0.2.0](https://github.com/jaantrik/jaantrik/compare/site-v0.1.0...site-v0.2.0) (2026-12-01)
 
 
