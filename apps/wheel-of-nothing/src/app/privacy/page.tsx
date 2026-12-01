@@ -30,7 +30,7 @@ export default function Page() {
           The short version: we don&apos;t want your data. You play with a nickname, and once the
           party is over, the room disappears.
         </p>
-        <p className="content-meta">Last updated: 29 November 2026</p>
+        <p className="content-meta">Last updated: 1 December 2026</p>
       </header>
 
       <section className="pop-card content-section" aria-labelledby="collect-title">
@@ -93,9 +93,14 @@ export default function Page() {
       <section className="pop-card content-section" aria-labelledby="analytics-title">
         <h2 id="analytics-title">Analytics</h2>
         <p>
-          We use Cloudflare Web Analytics to count page visits. It doesn&apos;t use cookies and
-          doesn&apos;t follow you around the web. It never receives room codes or tokens.
+          We use Cloudflare Web Analytics to count page visits and see how fast pages load. It
+          doesn&apos;t use cookies and doesn&apos;t follow you around the web.
         </p>
+        <p>
+          Our server also counts how many rooms are created and how many games start and finish,
+          with the number of teams and rounds. These counts say nothing about who played.
+        </p>
+        <p>Neither one receives room codes, tokens, nicknames or guesses from us.</p>
       </section>
 
       <section className="pop-card content-section" aria-labelledby="open-title">
