@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.0](https://github.com/jaantrik/jaantrik/compare/site-v0.1.0...site-v0.2.0) (2026-12-01)
+
+
+### Features
+
+* **site:** count page visits on the live site ([c742bdf](https://github.com/jaantrik/jaantrik/commit/c742bdf45392d96c0fa28b795c4e965684e26315))
+* **site:** tell visitors about Web Analytics ([0f47e82](https://github.com/jaantrik/jaantrik/commit/0f47e8207c06527bd96699c2616e875d3df5f286))
+
 ## 0.1.0 (2026-11-30)
 
 
