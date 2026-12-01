@@ -32,6 +32,8 @@
     },
     { "name": "CONNECT_LIMITER", "namespace_id": "1002", "simple": { "limit": 60, "period": 60 } },
   ],
+  // Anonymous event counts (src/worker/stats.ts). Left out of previews, so only production counts.
+  "analytics_engine_datasets": [{ "binding": "STATS", "dataset": "wheel_of_nothing_events" }],
   "vars": {
     "ALLOWED_ORIGINS": "https://jaantrik.dev",
     // Cloudflare's always-pass Turnstile TEST site key; replace it with the real one at go-live.

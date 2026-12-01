@@ -37,6 +37,7 @@ import {
 } from "../protocol/messages.ts";
 import type { Fx, HostSettings } from "../protocol/types.ts";
 import type { Env } from "./env.ts";
+import { count } from "./stats.ts";
 
 /** A room ends after this long without a player or host action... */
 export const IDLE_MS = 2 * 60 * 60 * 1000;
@@ -700,6 +701,20 @@ export class Room extends DurableObject<Env> {
     }
   }
 
+  /** Count games starting and finishing, as the engine's effects announce them. */
+  private countGames(fx: readonly Fx[]): void {
+    const { game } = this;
+    if (!game) return;
+    for (const f of fx) {
+      const started = f.type === "newRound" && f.round === 1;
+      if (!started && f.type !== "gameOver") continue;
+      count(this.env, started ? "game_started" : "game_finished", {
+        teams: game.gameTeamIds.length,
+        rounds: started ? 0 : game.round,
+      });
+    }
+  }
+
   // ───────────────────────── sockets ─────────────────────────
 
   private openSockets(except?: WebSocket): { ws: WebSocket; att: Attachment }[] {
@@ -796,6 +811,8 @@ export class Room extends DurableObject<Env> {
     this.wantsState = new Set();
     if (!this.meta || !this.game) return;
     if (dirty) this.persist();
+    // After the write, so an event whose write failed and is retried isn't counted twice.
+    this.countGames(fx);
 
     for (const { ws, message } of outbox) this.send(ws, message);
 
