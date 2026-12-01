@@ -53,6 +53,13 @@ describe("the deployed Worker", () => {
   });
 });
 
+describe("the production build", () => {
+  it("gets a real Turnstile site key, not a test key", () => {
+    const workflow = read("../../.github/workflows/deploy.yml");
+    expect(workflow).toMatch(/NEXT_PUBLIC_TURNSTILE_SITE_KEY: 0x[\w-]+$/m);
+  });
+});
+
 describe("response headers", () => {
   const headers = read("assets-root/_headers");
   const csp = /Content-Security-Policy: (.*)/.exec(headers)?.[1] ?? "";

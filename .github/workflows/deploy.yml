@@ -68,6 +68,9 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           APP: ${{ inputs.app }}
+          # Wheel of Nothing's Turnstile site key, built into its pages. Public by design.
+          # Its secret key is set on the Worker.
+          NEXT_PUBLIC_TURNSTILE_SITE_KEY: 0x4AAAAAAGbe5KaWi7sgAAvL
         # Turborepo succeeds without doing anything when an app has no deploy script.
         run: |
           if ! jq -e '.scripts.deploy' "$APP/package.json" > /dev/null; then

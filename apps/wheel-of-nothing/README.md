@@ -21,6 +21,8 @@ Open <http://localhost:8787/games/wheel-of-nothing/host/>, create a game and joi
 
 `.dev.vars` allows localhost origins and `ALLOW_SPEED=1` (faster game timers; deployed Workers refuse any speed). Turnstile uses Cloudflare's always-pass test keys, which need network access.
 
+Production uses a real Turnstile widget. [`deploy.yml`](../../.github/workflows/deploy.yml) builds its public site key into the pages as `NEXT_PUBLIC_TURNSTILE_SITE_KEY`; the matching secret is set once on the Worker with `wrangler secret put TURNSTILE_SECRET_KEY`. Local runs and previews keep the test keys.
+
 ## Rehearsal
 
 Bot teams play full games against your local Worker while a referee checks every state the room sends: no leaked letters or hints, correct scoring and turn order, no stalls. It exits with an error on any violation. Start `pnpm dev:worker` first.
