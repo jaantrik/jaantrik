@@ -25,6 +25,10 @@ describe("site analytics", () => {
     ]);
   });
 
+  it("tells visitors about it", () => {
+    expect(html).toMatch(/<p class="note">[^<]*Cloudflare Web Analytics[^<]*<\/p>/);
+  });
+
   it("loads nothing on previews or locally", () => {
     for (const host of ["pr-1-jaantrik-site.jaantrik.workers.dev", "localhost"]) {
       expect(added(host), host).toEqual([]);
