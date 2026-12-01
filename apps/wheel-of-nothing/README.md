@@ -75,6 +75,24 @@ pnpm --filter "./apps/wheel-of-nothing" exec playwright show-report "<full path 
 
 Pull requests that affect this app run both targets in the `e2e` job of `ci.yml`. The run's summary page shows the totals and any failed or flaky tests; the `e2e-reports` artifact holds the HTML reports for 14 days.
 
+## Analytics
+
+Only the live site is counted; local runs, previews and forks aren't.
+
+- **Page visits:** Cloudflare Web Analytics, loaded by `src/client/analytics.ts`. Its token is public. To use your own, replace the token there and `SITE_URL` in `src/app/site.ts`. `e2e/analytics.spec.ts` (Worker target) runs the real beacon and checks that room codes aren't sent; it is skipped if Cloudflare can't serve the script.
+- **Game events:** `room_created`, `game_started` and `game_finished`, written by the Worker to the Workers Analytics Engine dataset `wheel_of_nothing_events` (`src/worker/stats.ts`). `index1` is the event, `double1` the teams and `double2` the rounds played. No room codes, names or IP addresses are stored.
+
+Count the last 7 days with an API token that has the `Account Analytics: Read` permission:
+
+```bash
+curl "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/analytics_engine/sql" \
+  --header "Authorization: Bearer $CLOUDFLARE_ANALYTICS_TOKEN" \
+  --data "SELECT index1 AS event, SUM(_sample_interval) AS total
+          FROM wheel_of_nothing_events
+          WHERE timestamp > NOW() - INTERVAL '7' DAY
+          GROUP BY event"
+```
+
 ## Layout
 
 | Path                           | What it is                                                 |
