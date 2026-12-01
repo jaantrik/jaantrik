@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Analytics } from "../../components/Analytics.tsx";
 import { Logo } from "../../components/Logo.tsx";
 import { GAME_NAME, GAME_URL } from "../site.ts";
 import "../content.css";
@@ -93,14 +94,15 @@ export default function Page() {
       <section className="pop-card content-section" aria-labelledby="analytics-title">
         <h2 id="analytics-title">Analytics</h2>
         <p>
-          We use Cloudflare Web Analytics to count page visits and see how fast pages load. It
-          doesn&apos;t use cookies and doesn&apos;t follow you around the web.
+          On the home, rules and privacy pages, we use Cloudflare Web Analytics to count visits and
+          see how fast pages load. It doesn&apos;t use cookies and doesn&apos;t follow you around
+          the web. The host and phone screens don&apos;t load it.
         </p>
         <p>
           Our server also counts how many rooms are created and how many games start and finish,
           with the number of teams and rounds. These counts say nothing about who played.
         </p>
-        <p>Neither one receives room codes, tokens, nicknames or guesses from us.</p>
+        <p>These counts don&apos;t include room codes, tokens, nicknames or guesses.</p>
       </section>
 
       <section className="pop-card content-section" aria-labelledby="open-title">
@@ -126,6 +128,7 @@ export default function Page() {
           How to play
         </Link>
       </footer>
+      <Analytics />
     </main>
   );
 }
