@@ -53,7 +53,8 @@ test("local and preview pages load no analytics", async ({ page }) => {
   const requests: string[] = [];
   page.on("request", (request) => requests.push(request.url()));
   await page.goto("", { waitUntil: "networkidle" });
-  expect(requests.filter((url) => url.includes("cloudflareinsights.com"))).toEqual([]);
+  const hosts = requests.map((url) => new URL(url).hostname);
+  expect(hosts.filter((host) => /(^|\.)cloudflareinsights\.com$/.test(host))).toEqual([]);
 });
 
 for (const screen of ["play", "host"]) {
