@@ -50,3 +50,36 @@ jobs:
       - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm turbo run typecheck typecheck:root test build
+
+  # Browser tests of affected apps, in the runner's Chrome. Results are on the run's summary page.
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      # Local settings and Cloudflare's public test keys for `wrangler dev`; no secrets.
+      - name: Write local Worker settings
+        run: |
+          shopt -s nullglob
+          for example in apps/*/.dev.vars.example; do
+            cp "$example" "${example%.example}"
+          done
+      # One at a time: the targets of an app share its build directory.
+      - name: Run browser tests
+        env:
+          TURBO_SCM_BASE: ${{ github.event.pull_request.base.sha }}
+        run: >-
+          pnpm turbo run test:e2e test:e2e:worker --affected --concurrency=1 --continue
+          --log-prefix=none
+      # Open index.html from the download, or use `playwright show-report <folder>`.
+      - name: Upload browser test reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-reports
+          path: apps/*/playwright-report/
+          if-no-files-found: ignore
+          retention-days: 14
