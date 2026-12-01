@@ -569,7 +569,12 @@ class Game {
       .toSorted((a, b) => b.total - a.total || rank(a.id) - rank(b.id))
       .map((t, i) => ({ id: t.id, name: t.name, color: t.color, total: t.total, place: i + 1 }));
     s.phase = "GAME_OVER";
-    this.fx.push({ type: "gameOver", winnerId: s.standings[0]?.id ?? null });
+    this.fx.push({
+      type: "gameOver",
+      winnerId: s.standings[0]?.id ?? null,
+      teams: s.gameTeamIds.length,
+      rounds: s.round,
+    });
   }
 
   // ── turns ──
