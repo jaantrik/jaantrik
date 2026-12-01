@@ -12,6 +12,16 @@
     "test": {
       "dependsOn": ["^build"]
     },
+    "test:e2e": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "passThroughEnv": ["CI", "E2E_VIDEO", "GITHUB_*", "PW_CHANNEL"]
+    },
+    "test:e2e:worker": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "passThroughEnv": ["CI", "E2E_VIDEO", "GITHUB_*", "PW_CHANNEL"]
+    },
     "dev": {
       "cache": false,
       "persistent": true

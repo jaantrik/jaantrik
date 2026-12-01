@@ -61,13 +61,15 @@ Each app is its own Cloudflare Worker, served under a path:
 
 | Workflow      | Runs on                    | Does                                                              |
 | ------------- | -------------------------- | ----------------------------------------------------------------- |
-| `ci.yml`      | Pull requests              | Dependencies, commits, format, lint, types, tests, build          |
+| `ci.yml`      | Pull requests              | Dependencies, commits, format, lint, types, tests, build, e2e     |
 | `preview.yml` | Pull requests              | Preview of affected apps on every push; deleted on merge or close |
 | `release.yml` | Push to `main`             | Release pull requests; tags, releases and deploys released apps   |
 | `hotfix.yml`  | Manual                     | Releases and deploys chosen commits on top of an earlier release  |
 | `deploy.yml`  | Called by releases, manual | Production deploy of one app's release tag                        |
 
 `main` is protected by a repository ruleset. Changes arrive through pull requests, merged by rebase, once `checks` and the preview `deploy` job pass on a branch that is up to date with `main`.
+
+The `e2e` job runs the `test:e2e` and `test:e2e:worker` scripts of affected apps. It reports on the run's summary page and uploads the `playwright-report/` folders as the `e2e-reports` artifact.
 
 Merging to `main` doesn't deploy. Merging an app's release pull request ships that app: see [releases](CONTRIBUTING.md#releases). Only apps with a `deploy` script reach production. Without one, releases and hotfixes are still published, and the deploy job warns that nothing was deployed.
 
