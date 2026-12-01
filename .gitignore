@@ -25,5 +25,8 @@ test-results/
 
 .DS_Store
 
+# Private content fetched by the deploy workflow
+.content/
+
 # Written by scripts/deploy-preview.ts
 .preview-links/
