@@ -22,6 +22,12 @@ describe("site SEO", () => {
     }
   });
 
+  it("lists the game's sitemap", async () => {
+    expect(await read("sitemap.xml")).toContain(
+      "<loc>https://jaantrik.dev/games/wheel-of-nothing/sitemap.xml</loc>",
+    );
+  });
+
   it("keeps workers.dev hostnames out of search results", async () => {
     expect(await read("_headers")).toMatch(/workers\.dev\/\*\n\s+X-Robots-Tag: noindex/);
   });
