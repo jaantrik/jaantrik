@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Analytics } from "../components/Analytics.tsx";
 import { Logo } from "../components/Logo.tsx";
 import { SpinToy } from "../components/landing/SpinToy.tsx";
 import { TaglineRotator } from "../components/landing/TaglineRotator.tsx";
@@ -7,7 +8,7 @@ import { WheelArt, WheelPointer } from "../components/landing/WheelArt.tsx";
 import { TAGLINES } from "../content/taglines.ts";
 import { MAX_TEAMS, WHEEL_SEGMENTS } from "../engine/constants.ts";
 import { CLOCK_PRESETS, DEFAULT_SETTINGS, HOST_SETTING_LIMITS } from "../engine/settings.ts";
-import { GAME_DESCRIPTION, GAME_NAME, GAME_URL, SITE_URL } from "./site.ts";
+import { GAME_DESCRIPTION, GAME_NAME, GAME_PATH, GAME_URL, SITE_URL } from "./site.ts";
 import "./landing.css";
 
 export const metadata: Metadata = {
@@ -16,6 +17,9 @@ export const metadata: Metadata = {
 };
 
 const REPO_URL = "https://github.com/jaantrik/jaantrik";
+
+// The links to the game screens are plain <a> on purpose: they load a fresh page, which leaves
+// this page's analytics script behind. A <Link> would carry it into the game.
 
 const values = WHEEL_SEGMENTS.filter((s): s is number => typeof s === "number");
 const MIN_VALUE = Math.min(...values);
@@ -208,12 +212,12 @@ export default function Home() {
               wheel, guess letters, solve the puzzle and win <strong>absolutely nothing</strong>.
             </p>
             <div className="lp-ctas">
-              <Link href="/host/" className="pop-btn pop-coral">
+              <a href={`${GAME_PATH}/host/`} className="pop-btn pop-coral">
                 Host a game
-              </Link>
-              <Link href="/play/" className="pop-btn">
+              </a>
+              <a href={`${GAME_PATH}/play/`} className="pop-btn">
                 Join with a code
-              </Link>
+              </a>
             </div>
             <ul className="lp-chips" aria-label="At a glance">
               <li>Free forever</li>
@@ -410,16 +414,17 @@ export default function Home() {
             </h2>
             <p>Grab a screen, gather your people and spin for glory that cannot be cashed.</p>
             <div className="lp-ctas lp-ctas-center">
-              <Link href="/host/" className="pop-btn pop-coral">
+              <a href={`${GAME_PATH}/host/`} className="pop-btn pop-coral">
                 Host a game
-              </Link>
-              <Link href="/play/" className="pop-btn">
+              </a>
+              <a href={`${GAME_PATH}/play/`} className="pop-btn">
                 Join with a code
-              </Link>
+              </a>
             </div>
             <p className="lp-small">Early preview: the game screens are still being built.</p>
           </div>
         </section>
+        <Analytics />
       </main>
 
       <footer className="lp-footer">

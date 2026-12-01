@@ -79,7 +79,7 @@ Pull requests that affect this app run both targets in the `e2e` job of `ci.yml`
 
 Only the live site is counted; local runs, previews and forks aren't.
 
-- **Page visits:** Cloudflare Web Analytics, loaded by `src/client/analytics.ts`. Its token is public. To use your own, replace the token there and `SITE_URL` in `src/app/site.ts`. `e2e/analytics.spec.ts` (Worker target) runs the real beacon and checks that room codes aren't sent; it is skipped if Cloudflare can't serve the script.
+- **Page visits:** Cloudflare Web Analytics, on the landing, rules and privacy pages only, loaded by `src/client/analytics.ts`. The host and phone screens run no outside analytics code; keep links to them as plain `<a>`, so they load a fresh page. `e2e/analytics.spec.ts` (Worker target) checks this. The token is public. To use your own, replace it there and `SITE_URL` in `src/app/site.ts`.
 - **Game events:** `room_created`, `game_started` and `game_finished`, written by the Worker to the Workers Analytics Engine dataset `wheel_of_nothing_events` (`src/worker/stats.ts`). `index1` is the event, `double1` the teams and `double2` the rounds played. No room codes, names or IP addresses are stored.
 
 Count the last 7 days with an API token that has the `Account Analytics: Read` permission:

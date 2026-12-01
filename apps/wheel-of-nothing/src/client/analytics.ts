@@ -1,6 +1,6 @@
 // Cloudflare Web Analytics, added by hand so it is visible here and runs only on the live site:
-// local runs, previews and forks are not counted. The beacon drops the URL fragment, which is
-// where room codes live; e2e/analytics.spec.ts checks that against the real script.
+// local runs, previews and forks are not counted. It is never loaded on the host or phone
+// screens, which hold room codes and keys; e2e/analytics.spec.ts checks that.
 
 import { SITE_URL } from "../app/site.ts";
 

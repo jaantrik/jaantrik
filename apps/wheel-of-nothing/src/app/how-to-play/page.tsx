@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Analytics } from "../../components/Analytics.tsx";
 import { Logo } from "../../components/Logo.tsx";
 import { MAX_TEAMS, WHEEL_SEGMENTS } from "../../engine/constants.ts";
 import { CLOCK_PRESETS, DEFAULT_SETTINGS, HOST_SETTING_LIMITS } from "../../engine/settings.ts";
@@ -313,6 +314,7 @@ export default function Page() {
           Privacy
         </Link>
       </footer>
+      <Analytics />
     </main>
   );
 }
