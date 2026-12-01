@@ -117,7 +117,9 @@ Publishing a release of this app deploys it to `jaantrik.dev/games/wheel-of-noth
 2. A read-only deploy key on that repository.
 3. A GitHub environment named `production` on this repository, limited to `main`, with the private half of the key as the secret `CONTENT_DEPLOY_KEY`.
 
-The deploy fails without them. After the first deploy, add `TURNSTILE_SECRET_KEY` as a secret on the Worker; until then no game can be created.
+The deploy fails without them. The Worker also needs `TURNSTILE_SECRET_KEY` as a secret (`wrangler secret put`; it survives deploys), and Analytics Engine enabled on the Cloudflare account. Until the secret is set, no game can be created.
+
+Deploys, retries and rollbacks fetch the current `main` of the content repository, not the deck as it was at the release, so a rollback ships the old code with today's deck.
 
 ## Puzzles
 

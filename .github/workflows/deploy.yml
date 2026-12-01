@@ -16,9 +16,6 @@ on:
         required: true
       CLOUDFLARE_ACCOUNT_ID:
         required: true
-      # Held by the production environment, so callers don't pass it.
-      CONTENT_DEPLOY_KEY:
-        required: false
   workflow_dispatch:
     inputs:
       app:
@@ -69,6 +66,9 @@ jobs:
       - uses: ./.github/actions/setup
       # Wheel of Nothing's real puzzles are private. They are fetched after dependencies are
       # installed and only reach the Worker bundle, never a cached task or an artifact.
+      # CONTENT_DEPLOY_KEY is held by the production environment and deliberately not declared under
+      # workflow_call.secrets: a declared secret that the caller doesn't pass arrives empty and
+      # hides the environment's value (release.yml's first deploy failed this way).
       - name: Check access to the private puzzles
         if: inputs.app == 'apps/wheel-of-nothing'
         env:
