@@ -56,7 +56,7 @@ describe("the deployed Worker", () => {
 describe("the production build", () => {
   it("gets a real Turnstile site key, not a test key", () => {
     const workflow = read("../../.github/workflows/deploy.yml");
-    expect(workflow).toMatch(/NEXT_PUBLIC_TURNSTILE_SITE_KEY: 0x[\w-]+$/m);
+    expect(workflow).toMatch(/^\s*NEXT_PUBLIC_TURNSTILE_SITE_KEY: 0x[\w-]+$/m);
   });
 });
 
