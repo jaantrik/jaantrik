@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.2.0](https://github.com/jaantrik/jaantrik/compare/wheel-of-nothing-v0.1.0...wheel-of-nothing-v0.2.0) (2026-12-01)
+
+
+### Features
+
+* **site:** count page visits on the live site ([c742bdf](https://github.com/jaantrik/jaantrik/commit/c742bdf45392d96c0fa28b795c4e965684e26315))
+* **wheel-of-nothing:** build production with the real Turnstile key ([7d2212c](https://github.com/jaantrik/jaantrik/commit/7d2212c2d5e756afe7feaae54edecf7900c2ec5a))
+* **wheel-of-nothing:** count page visits on the live site ([4e2d2eb](https://github.com/jaantrik/jaantrik/commit/4e2d2ebd3bc02ed86b3918ec8cc2636bc9a250c0))
+* **wheel-of-nothing:** count rooms and games anonymously ([e17133e](https://github.com/jaantrik/jaantrik/commit/e17133efa24ba61c69e07f395f98e1d10eab549b))
+* **wheel-of-nothing:** deploy releases to production ([deb7d52](https://github.com/jaantrik/jaantrik/commit/deb7d521bcb7e0263b8336357157c7327b75ff28))
+* **wheel-of-nothing:** keep analytics off the game screens ([9591157](https://github.com/jaantrik/jaantrik/commit/95911578ecafa7c8f8bdc8141c179b188e8578ef))
+
+
+### Bug Fixes
+
+* **wheel-of-nothing:** count a finished game even if it is reset at once ([1faf607](https://github.com/jaantrik/jaantrik/commit/1faf607b6eca5e06f644815306ffc43da05f93ff))
+* **wheel-of-nothing:** run the dev Worker under its own origin ([7138eda](https://github.com/jaantrik/jaantrik/commit/7138eda87fa58aab9fc02d25e365215f260e4a5a))
+
 ## 0.1.0 (2026-12-01)
 
 
