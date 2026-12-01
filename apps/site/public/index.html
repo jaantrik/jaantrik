@@ -464,5 +464,16 @@
     })();
   </script>
 
+  <!-- Cloudflare Web Analytics (cookieless), on the live site only. The token is public. -->
+  <script id="analytics">
+    if (location.hostname === 'jaantrik.dev') {
+      var beacon = document.createElement('script');
+      beacon.type = 'module';
+      beacon.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+      beacon.setAttribute('data-cf-beacon', '{"token": "f34e2141f1f44d84910eb9adcac2dbe0"}');
+      document.body.appendChild(beacon);
+    }
+  </script>
+
 </body>
 </html>
