@@ -141,4 +141,5 @@ export type Fx =
   | { type: "solve"; teamId: string; payout: number }
   | { type: "pass"; teamId: string }
   | { type: "tieBreaker"; teamIds: string[] }
-  | { type: "gameOver"; winnerId: string | null };
+  /** Carries the game's size: the same event can go on to reset the lobby or start again. */
+  | { type: "gameOver"; winnerId: string | null; teams: number; rounds: number };

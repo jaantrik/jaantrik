@@ -19,6 +19,6 @@ describe("phone vibration", () => {
     expect(vibrationFor({ type: "wrong", teamId: me, solve: true }, me)).toEqual([80, 60, 160]);
     expect(vibrationFor({ type: "shield", teamId: me }, me)).toBeNull();
     expect(vibrationFor({ type: "hint", teamId: me }, me)).toBeNull();
-    expect(vibrationFor({ type: "gameOver", winnerId: me }, me)).toBeNull();
+    expect(vibrationFor({ type: "gameOver", winnerId: me, teams: 2, rounds: 3 }, me)).toBeNull();
   });
 });

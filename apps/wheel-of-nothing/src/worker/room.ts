@@ -703,15 +703,12 @@ export class Room extends DurableObject<Env> {
 
   /** Count games starting and finishing, as the engine's effects announce them. */
   private countGames(fx: readonly Fx[]): void {
-    const { game } = this;
-    if (!game) return;
     for (const f of fx) {
-      const started = f.type === "newRound" && f.round === 1;
-      if (!started && f.type !== "gameOver") continue;
-      count(this.env, started ? "game_started" : "game_finished", {
-        teams: game.gameTeamIds.length,
-        rounds: started ? 0 : game.round,
-      });
+      if (f.type === "newRound" && f.round === 1) {
+        count(this.env, "game_started", { teams: this.game?.gameTeamIds.length ?? 0 });
+      } else if (f.type === "gameOver") {
+        count(this.env, "game_finished", { teams: f.teams, rounds: f.rounds });
+      }
     }
   }
 

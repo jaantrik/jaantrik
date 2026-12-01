@@ -100,12 +100,24 @@ describe("solving, rounds, tie-breaker and play again", () => {
     expect(d.state.phase).toBe("GAME_OVER");
     expect(d.state.standings?.[0]?.id).toBe(winner);
     expect(d.state.standings).toHaveLength(3);
-    expect(d.fx.at(-1)).toEqual({ type: "gameOver", winnerId: winner });
+    expect(d.fx.at(-1)).toMatchObject({ type: "gameOver", winnerId: winner });
 
     d.send({ type: "playAgain" });
     expect(d.state.round).toBe(1);
     expect(d.state.teams.every((t) => t.total === 0)).toBe(true);
     expect(seen.has(d.state.puzzle?.index)).toBe(false);
+  });
+
+  it("announces the game's size even if a reset arrives as the last round ends", () => {
+    const d = new Driver({ settings: { totalRounds: 1 } });
+    const [a] = d.join("A", "B");
+    d.send({ type: "start" });
+    solveAs(d, a);
+    // The last round is due to end, but the reset gets there before the alarm.
+    d.now += d.state.settings.roundOverAutoAdvanceMs;
+    d.send({ type: "resetLobby" });
+    expect(d.state.phase).toBe("LOBBY");
+    expect(d.fx.at(-1)).toMatchObject({ type: "gameOver", teams: 2, rounds: 1 });
   });
 
   it("the sudden-death solver wins even when a 0 bonus leaves totals level", () => {
