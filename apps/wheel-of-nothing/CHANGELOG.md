@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.1](https://github.com/jaantrik/jaantrik/compare/wheel-of-nothing-v0.2.0...wheel-of-nothing-v0.2.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* **ci:** let the production environment supply the content key ([96821f2](https://github.com/jaantrik/jaantrik/commit/96821f270a1e956f790a0873caaa3472c17a627c))
+* **ci:** pass the content key from the release and hotfix workflows ([a2cacfe](https://github.com/jaantrik/jaantrik/commit/a2cacfe92b858bf3e4e8c930d264946752a7b41c))
+
 ## [0.2.0](https://github.com/jaantrik/jaantrik/compare/wheel-of-nothing-v0.1.0...wheel-of-nothing-v0.2.0) (2026-12-01)
 
 
