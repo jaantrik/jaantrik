@@ -71,7 +71,7 @@ Each app is its own Cloudflare Worker, served under a path:
 | `hotfix.yml`  | Manual                     | Releases and deploys chosen commits on top of an earlier release  |
 | `deploy.yml`  | Called by releases, manual | Production deploy of one app's release tag                        |
 
-`main` is protected by a repository ruleset. Changes arrive through pull requests, merged by rebase, once `checks` and the preview `deploy` job pass on a branch that is up to date with `main`.
+`main` is protected by a repository ruleset. Changes arrive through pull requests, merged by rebase, once `checks`, `e2e` and the preview `deploy` job pass on a branch that is up to date with `main`.
 
 The `e2e` job runs the `test:e2e` and `test:e2e:worker` scripts of affected apps. It reports in a pull request comment and on the run's summary page, and uploads the `playwright-report/` folders as the `e2e-reports` artifact.
 
