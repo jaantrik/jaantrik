@@ -86,6 +86,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: jaantrik/content
+          ref: main
           ssh-key: ${{ secrets.CONTENT_DEPLOY_KEY }}
           path: .content
           persist-credentials: false
