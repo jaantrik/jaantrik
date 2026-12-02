@@ -115,7 +115,7 @@ Publishing a release of this app deploys it to `jaantrik.dev/games/wheel-of-noth
 
 1. A private `jaantrik/content` repository with `wheel-of-nothing/puzzles.json`, at least 100 puzzles.
 2. A read-only deploy key on that repository.
-3. A GitHub environment named `production` on this repository, limited to `main`, with the private half of the key as the secret `CONTENT_DEPLOY_KEY`.
+3. A GitHub environment named `production` on this repository, limited to `main`. The private half of the key is a repository secret named `CONTENT_DEPLOY_KEY` (a reusable workflow only receives secrets its caller passes, and a caller can't read an environment's secrets).
 
 The deploy fails without them. The Worker also needs `TURNSTILE_SECRET_KEY` as a secret (`wrangler secret put`; it survives deploys), and Analytics Engine enabled on the Cloudflare account. Until the secret is set, no game can be created.
 
