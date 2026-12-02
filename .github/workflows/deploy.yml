@@ -69,9 +69,9 @@ jobs:
       - uses: ./.github/actions/setup
       # Wheel of Nothing's real puzzles are private. They are fetched after dependencies are
       # installed and only reach the Worker bundle, never a cached task or an artifact.
-      # A reusable workflow only sees the secrets its caller passes, and a calling job can't use an
-      # environment, so CONTENT_DEPLOY_KEY is a repository secret handed over by release.yml and
-      # hotfix.yml. (The first release failed at this check because nothing passed it.)
+      # CONTENT_DEPLOY_KEY is a secret of the production environment, never a repository secret
+      # (pull request workflows could read that). release.yml and hotfix.yml must still pass it by
+      # name, or it arrives empty here; this job's environment then supplies the value.
       - name: Check access to the private puzzles
         if: inputs.app == 'apps/wheel-of-nothing'
         env:
