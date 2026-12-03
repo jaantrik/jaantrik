@@ -38,6 +38,7 @@ import {
 import type { Fx, HostSettings } from "../protocol/types.ts";
 import type { Env } from "./env.ts";
 import { count } from "./stats.ts";
+import { errorName, logError } from "./log.ts";
 
 /** A room ends after this long without a player or host action... */
 export const IDLE_MS = 2 * 60 * 60 * 1000;
@@ -195,6 +196,8 @@ export class Room extends DurableObject<Env> {
     if (meta.success && isGameState(game)) {
       this.meta = meta.output;
       this.game = game;
+    } else {
+      logError("room_unreadable");
     }
   }
 
@@ -353,7 +356,8 @@ export class Room extends DurableObject<Env> {
     if (att) await this.afterClose(ws, att, Date.now());
   }
 
-  override async webSocketError(ws: WebSocket): Promise<void> {
+  override async webSocketError(ws: WebSocket, cause: unknown): Promise<void> {
+    logError("socket_error", errorName(cause));
     const att = attachments.get(ws);
     if (att) await this.afterClose(ws, att, Date.now());
   }

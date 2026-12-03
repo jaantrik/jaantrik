@@ -29,6 +29,13 @@ Colour-blind-safe team colours, reduced motion, screen-reader labels on the phon
 - **Why:** it is the right thing to do, and cheaper to build in now than to retrofit.
 - **Pros:** a wider audience, and something we can say in the launch post.
 
+### Browser error reporting (S, deferred)
+
+Server errors are logged, but errors on host and phone screens are not. Leave this until real-device testing shows a need.
+
+- **Why later:** third-party reporting scripts don't belong on the game screens, and our own endpoint would collect new data.
+- **Before building:** agree what is collected and update the privacy page.
+
 ## Next: give people a reason to return
 
 ### 4. Locale foundation (M)

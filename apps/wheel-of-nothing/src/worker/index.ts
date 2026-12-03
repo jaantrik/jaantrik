@@ -23,6 +23,7 @@ import {
   type CreateRoomResponse,
 } from "../protocol/messages.ts";
 import type { Env } from "./env.ts";
+import { logError } from "./log.ts";
 import { count } from "./stats.ts";
 
 export { Room } from "./room.ts";
@@ -33,6 +34,9 @@ const SOCKET_PATH = new RegExp(`^${ROOMS}/([^/]+)/ws$`);
 
 /** Largest create-room body accepted, in bytes. */
 const MAX_BODY = 4096;
+
+/** Turnstile codes that mean our setup or their service failed, not the visitor's check. */
+const TURNSTILE_FAULT = /^(network-error|internal-error|http-\d+|(missing|invalid)-input-secret)$/;
 
 const NO_STORE = { "Cache-Control": "no-store" };
 
@@ -98,7 +102,13 @@ async function createRoom(request: Request, env: Env): Promise<Response> {
     token: turnstileToken,
     remoteIp: ip,
   });
-  if (!check.success) return error(403, "forbidden", "The human check failed. Try again.");
+  if (!check.success) {
+    const fault = env.TURNSTILE_SECRET_KEY
+      ? check.errorCodes.find((c) => TURNSTILE_FAULT.test(c))
+      : "no-secret";
+    if (fault) logError("turnstile_unavailable", fault);
+    return error(403, "forbidden", "The human check failed. Try again.");
+  }
 
   const hostToken = generateToken();
   const hostTokenHash = await hashToken(hostToken);
@@ -115,6 +125,7 @@ async function createRoom(request: Request, env: Env): Promise<Response> {
     return Response.json(body, { status: 201, headers: NO_STORE });
   } catch (cause) {
     if (cause instanceof RoomCodeExhaustedError) {
+      logError("room_codes_exhausted");
       return error(503, "unavailable", "Couldn't find a free room code. Try again.");
     }
     throw cause;

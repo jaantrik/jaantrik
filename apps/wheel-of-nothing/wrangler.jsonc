@@ -34,6 +34,8 @@
   ],
   // Anonymous event counts (src/worker/stats.ts). Left out of previews, so only production counts.
   "analytics_engine_datasets": [{ "binding": "STATS", "dataset": "wheel_of_nothing_events" }],
+  // Workers Logs. Invocation logs stay off: they record request URLs, which carry room codes.
+  "observability": { "enabled": true, "logs": { "invocation_logs": false } },
   "vars": {
     "ALLOWED_ORIGINS": "https://jaantrik.dev",
     // The Turnstile secret is deliberately not here: production sets it with
@@ -44,6 +46,7 @@
   "preview_urls": true,
   // Previews inherit nothing above except assets, compatibility settings and migrations.
   "previews": {
+    "observability": { "enabled": true, "logs": { "invocation_logs": false } },
     "durable_objects": {
       "bindings": [{ "name": "ROOMS", "class_name": "Room" }],
     },

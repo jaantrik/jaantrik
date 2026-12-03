@@ -63,6 +63,8 @@ describe("anonymous event counts", () => {
     recorded().mockImplementation(() => {
       throw new Error("down");
     });
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
     expect(() => count(env, "room_created")).not.toThrow();
+    expect(logged.mock.calls).toEqual([[{ event: "stats_write_failed", reason: "Error" }]]);
   });
 });
