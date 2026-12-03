@@ -2,6 +2,7 @@
 // and two numbers: never a room code, token, nickname, guess or IP address.
 
 import type { Env } from "./env.ts";
+import { errorName, logError } from "./log.ts";
 
 export type StatEvent = "room_created" | "game_started" | "game_finished";
 
@@ -22,7 +23,8 @@ export function count(env: Env, event: StatEvent, detail: StatDetail = {}): void
       blobs: [event],
       doubles: [detail.teams ?? 0, detail.rounds ?? 0],
     });
-  } catch {
-    // Dropped on purpose.
+  } catch (cause) {
+    // The count is dropped on purpose.
+    logError("stats_write_failed", errorName(cause));
   }
 }

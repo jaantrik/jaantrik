@@ -31,7 +31,7 @@ export default function Page() {
           The short version: we don&apos;t want your data. You play with a nickname, and once the
           party is over, the room disappears.
         </p>
-        <p className="content-meta">Last updated: 1 December 2026</p>
+        <p className="content-meta">Last updated: 3 December 2026</p>
       </header>
 
       <section className="pop-card content-section" aria-labelledby="collect-title">
@@ -55,6 +55,9 @@ export default function Page() {
           </li>
           <li>
             Nicknames, guesses and tokens are <strong>not written to any log</strong>.
+          </li>
+          <li>
+            When something breaks, our server logs the error, kept by Cloudflare for up to 7 days.
           </li>
           <li>
             Your IP address is used to limit abuse, such as someone guessing room codes. It is not

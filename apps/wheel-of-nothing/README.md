@@ -95,6 +95,10 @@ curl "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/analy
           GROUP BY event"
 ```
 
+## Error logs
+
+The Worker writes to Workers Logs (dashboard: the Worker's Observability tab). Uncaught exceptions are logged by the runtime, and `src/worker/log.ts` adds failures that would otherwise be silent. Log only fixed codes and error class names: never room codes, tokens, nicknames, guesses or IP addresses. Invocation logs are off because request URLs carry room codes. There is no browser error reporting yet (see the [roadmap](ROADMAP.md)).
+
 ## Layout
 
 | Path                           | What it is                                                 |
